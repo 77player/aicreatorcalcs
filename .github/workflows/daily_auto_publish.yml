@@ -1,0 +1,34 @@
+name: AICreatorCalcs Daily Auto Publisher
+
+on:
+  schedule:
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/auto_publish.py
+      - run: python scripts/build_site.py
+      - run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "AICreatorCalcs Bot"
+          git config user.email "bot@aicreatorcalcs.com"
+          DATE=$(date +%Y-%m-%d-%H%M)
+          git add .
+          git commit -m "auto: publish new creator calculator guide ($DATE)"
+          git push origin main
