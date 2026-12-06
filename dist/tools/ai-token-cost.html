@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI API Token Cost Calculator (Gemini, GPT &amp; Claude) | AICreatorCalcs</title>
+  <meta name="description" content="Compare monthly and annual LLM API costs across Gemini 3.5 Flash-Lite, Gemini 3.6 Flash, and custom model rates." />
+  <meta property="og:title" content="AI API Token Cost Calculator (Gemini, GPT &amp; Claude) | AICreatorCalcs" />
+  <meta property="og:description" content="Compare monthly and annual LLM API costs across Gemini 3.5 Flash-Lite, Gemini 3.6 Flash, and custom model rates." />
+  <meta property="og:type" content="website" />
+  <link rel="canonical" href="https://aicreatorcalcs.com/tools/ai-token-cost.html" />
+  <!-- AdSense script activates once ADSENSE_CLIENT is set -->
+  
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    html, body { background-color: #0B0F19; color: #F1F5F9; overflow-x: hidden; }
+    .accent-grad { background: linear-gradient(135deg,#38BDF8,#6366F1 55%,#34D399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .glass { background: rgba(11,15,25,0.92); backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+  <header class="sticky top-0 z-30 glass border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <a href="/" class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center text-slate-950 font-black text-sm">AC</span>
+        <span class="leading-tight">
+          <span class="block font-black text-white text-sm sm:text-base">AICreatorCalcs</span>
+          <span class="block text-[10px] text-sky-400 font-semibold">Free Pro Calculators &amp; Guides</span>
+        </span>
+      </a>
+      <nav class="flex items-center gap-2 sm:gap-4 text-xs font-bold text-slate-300">
+        <a href="/tools/youtube-money.html" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-400 text-sky-300">YouTube Calc</a>
+        <a href="/tools/ai-token-cost.html" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 text-emerald-300 hidden sm:inline">AI Cost</a>
+        <a href="/tools/freelance-rate.html" class="hover:text-white hidden md:inline">Freelance</a>
+        <a href="/guides.html" class="px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-extrabold">Guides</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+    
+    <section class="max-w-3xl mx-auto">
+      <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold mb-3">AI DEVELOPER COST TOOL</div>
+      <h1 class="text-2xl sm:text-4xl font-black text-white mb-2">AI API Token Cost Calculator (2026 Models)</h1>
+      <p class="text-sm text-slate-400 mb-6">Calculate monthly and annual LLM API spend based on daily requests and average prompt/output token counts.</p>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Daily API Requests</label>
+            <input id="ai-req" type="number" min="1" value="500" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Avg Input Tokens</label>
+            <input id="ai-in" type="number" min="10" value="1500" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Avg Output Tokens</label>
+            <input id="ai-out" type="number" min="10" value="800" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white" />
+          </div>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950">
+          <table class="w-full text-xs sm:text-sm">
+            <thead class="bg-slate-900 text-sky-400">
+              <tr>
+                <th class="p-3 text-left">Model Tier</th>
+                <th class="p-3 text-left">In / Out (per 1M)</th>
+                <th class="p-3 text-left">Monthly Cost</th>
+                <th class="p-3 text-left">Annual Cost</th>
+              </tr>
+            </thead>
+            <tbody id="ai-tbody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <script>
+      const MODELS = [
+        ['Gemini 3.5 Flash-Lite', 0.30, 2.50],
+        ['Gemini 3.6 Flash', 0.75, 3.75],
+        ['Frontier Flagship Tier', 2.00, 10.00],
+        ['Heavy Reasoning Tier', 3.00, 15.00]
+      ];
+      function calcAI() {
+        const req = Math.max(0, Number(document.getElementById('ai-req').value) || 0);
+        const inp = Math.max(0, Number(document.getElementById('ai-in').value) || 0);
+        const out = Math.max(0, Number(document.getElementById('ai-out').value) || 0);
+        const moIn = (req * inp * 30) / 1e6;
+        const moOut = (req * out * 30) / 1e6;
+        document.getElementById('ai-tbody').innerHTML = MODELS.map(([name, pi, po]) => {
+          const mo = moIn * pi + moOut * po;
+          return `<tr><td class="p-3 font-bold text-white">${name}</td><td class="p-3 text-slate-400">$${pi.toFixed(2)} / $${po.toFixed(2)}</td><td class="p-3 text-emerald-400 font-bold">$${mo.toFixed(2)}</td><td class="p-3 text-sky-300 font-bold">$${(mo*12).toFixed(2)}</td></tr>`;
+        }).join('');
+      }
+      ['ai-req','ai-in','ai-out'].forEach(id => document.getElementById(id).addEventListener('input', calcAI));
+      calcAI();
+    </script>
+  </main>
+
+  <footer class="border-t border-slate-800 bg-slate-950/80 mt-12">
+    <div class="max-w-5xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div>© 2026 AICreatorCalcs.com · Practical Calculators for Creators &amp; Builders</div>
+      <div class="flex flex-wrap items-center gap-4 font-semibold">
+        <a href="/guides.html" class="hover:text-sky-400">Guides</a>
+        <a href="/about.html" class="hover:text-white">About</a>
+        <a href="/privacy.html" class="hover:text-white">Privacy Policy</a>
+        <a href="/terms.html" class="hover:text-white">Terms</a>
+        <a href="/disclaimer.html" class="hover:text-white">Disclosure</a>
+        <a href="/contact.html" class="hover:text-white">Contact</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
