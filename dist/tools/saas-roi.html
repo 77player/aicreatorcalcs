@@ -8,7 +8,9 @@
   <meta property="og:title" content="SaaS MRR, LTV &amp; Break-Even Calculator | AICreatorCalcs" />
   <meta property="og:description" content="Model customer lifetime value (LTV), churn impact, and break-even subscriber count for digital products." />
   <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://aicreatorcalcs.com/pins/saas-roi.png" />
   <link rel="canonical" href="https://aicreatorcalcs.com/tools/saas-roi.html" />
+  <link rel="alternate" type="application/rss+xml" title="AICreatorCalcs RSS" href="https://aicreatorcalcs.com/rss.xml" />
   <!-- AdSense script activates once ADSENSE_CLIENT is set -->
   
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -42,39 +44,18 @@
     <section class="max-w-3xl mx-auto">
       <div class="inline-block px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-bold mb-3">SAAS &amp; INDIE HACKER TOOL</div>
       <h1 class="text-2xl sm:text-4xl font-black text-white mb-2">SaaS MRR, LTV &amp; Break-Even Calculator</h1>
-      <p class="text-sm text-slate-400 mb-6">Model subscription unit economics: customer lifetime value (LTV), LTV:CAC ratio, and customers needed to hit your MRR target.</p>
+      <p class="text-sm text-slate-400 mb-6">Model subscription unit economics: customer lifetime value (LTV), LTV:CAC ratio, and paid users needed.</p>
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Price ($/mo)</label>
-            <input id="sa-p" type="number" value="29" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Monthly Churn %</label>
-            <input id="sa-ch" type="number" step="0.5" value="5" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">CAC ($)</label>
-            <input id="sa-cac" type="number" value="120" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Goal MRR ($)</label>
-            <input id="sa-goal" type="number" value="5000" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
-          </div>
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">Price ($/mo)</label><input id="sa-p" type="number" value="29" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" /></div>
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">Monthly Churn %</label><input id="sa-ch" type="number" step="0.5" value="5" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" /></div>
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">CAC ($)</label><input id="sa-cac" type="number" value="120" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" /></div>
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">Goal MRR ($)</label><input id="sa-goal" type="number" value="5000" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" /></div>
         </div>
         <div class="grid grid-cols-3 gap-3 text-center">
-          <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/40">
-            <div class="text-xs text-emerald-300 font-bold">Customer LTV</div>
-            <div id="sa-ltv" class="text-2xl font-black text-emerald-400 mt-1">$580</div>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-950 border border-sky-500/40">
-            <div class="text-xs text-sky-300 font-bold">LTV : CAC</div>
-            <div id="sa-ratio" class="text-2xl font-black text-sky-400 mt-1">4.8x</div>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
-            <div class="text-xs text-slate-400">Paid Users Needed</div>
-            <div id="sa-users" class="text-2xl font-black text-white mt-1">173</div>
-          </div>
+          <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/40"><div class="text-xs text-emerald-300 font-bold">Customer LTV</div><div id="sa-ltv" class="text-2xl font-black text-emerald-400 mt-1">$580</div></div>
+          <div class="p-4 rounded-xl bg-slate-950 border border-sky-500/40"><div class="text-xs text-sky-300 font-bold">LTV : CAC</div><div id="sa-ratio" class="text-2xl font-black text-sky-400 mt-1">4.8x</div></div>
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800"><div class="text-xs text-slate-400">Paid Users Needed</div><div id="sa-users" class="text-2xl font-black text-white mt-1">173</div></div>
         </div>
       </div>
     </section>
@@ -98,6 +79,7 @@
     <div class="max-w-5xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
       <div>© 2026 AICreatorCalcs.com · Practical Calculators for Creators &amp; Builders</div>
       <div class="flex flex-wrap items-center gap-4 font-semibold">
+        <a href="/rss.xml" class="hover:text-sky-400">RSS Feed</a>
         <a href="/guides.html" class="hover:text-sky-400">Guides</a>
         <a href="/about.html" class="hover:text-white">About</a>
         <a href="/privacy.html" class="hover:text-white">Privacy Policy</a>

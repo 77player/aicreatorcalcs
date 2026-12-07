@@ -1,3 +1,3 @@
-### 新文章：How to Cut LLM API Bills by 70% Using Flash-Lite Models and Prompt Caching
+### 新文章：How to Set Your Freelance Hourly Rate in 2026 Without Undercharging for Taxes
 
-本文面向美英地区AI开发者与创作者，深度解析如何结合使用Flash-Lite轻量化模型与服务端提示词缓存技术，将大模型API账单削减70%以上。文章提供了具体的经济模型对比、工作实例测算以及避坑指南，助力AI应用实现高性价比扩容。
+本文为2026年自由职业者和AI开发者量身定制，提供了一套科学的自由职业时薪计算公式。文章深入剖析了美英两国的自雇税、社保以及商业运营成本，通过真实财务案例演示了如何将净收入目标转化为抗风险的高时薪，并给出了避免隐性亏损和向价值定价过渡的实战建议。
