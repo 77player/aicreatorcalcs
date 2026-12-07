@@ -1,3 +1,3 @@
-### 新文章：How to Set Your Freelance Hourly Rate in 2026 Without Undercharging for Taxes
+### 新文章：LTV to CAC Ratio Explained: How Many Paid Users Does a Micro-SaaS Need to Reach $5K MRR?
 
-本文为2026年自由职业者和AI开发者量身定制，提供了一套科学的自由职业时薪计算公式。文章深入剖析了美英两国的自雇税、社保以及商业运营成本，通过真实财务案例演示了如何将净收入目标转化为抗风险的高时薪，并给出了避免隐性亏损和向价值定价过渡的实战建议。
+本文面向美英地区的独立开发者与微型SaaS创始人，深入剖析LTV（生命周期价值）与CAC（获客成本）的核心数学逻辑。结合不同定价模式的实战案例，详细计算了达成$5,000月经常性收入（MRR）所需的真实付费用户规模，并提供了规避API成本侵蚀利润、缩短投资回收期的优化策略。
