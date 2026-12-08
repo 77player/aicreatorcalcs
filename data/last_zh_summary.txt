@@ -1,3 +1,3 @@
-### 新文章：LTV to CAC Ratio Explained: How Many Paid Users Does a Micro-SaaS Need to Reach $5K MRR?
+### 新文章：YouTube Shorts vs Long-Form Video Revenue: Exact Views Needed to Make $1,000/Month
 
-本文面向美英地区的独立开发者与微型SaaS创始人，深入剖析LTV（生命周期价值）与CAC（获客成本）的核心数学逻辑。结合不同定价模式的实战案例，详细计算了达成$5,000月经常性收入（MRR）所需的真实付费用户规模，并提供了规避API成本侵蚀利润、缩短投资回收期的优化策略。
+本文深度对比了YouTube短视频（Shorts）与长视频的广告变现能力与千次播放收益（RPM）。通过具体数学公式计算得出，在每千次播放收益（RPM）为5美元的长视频赛道，达成月入1,000美元仅需20万次播放；而在RPM为0.06美元的短视频赛道，则需要超过1600万次播放。文章为创作者提供了实用的流量转化策略与规避误区指南。
