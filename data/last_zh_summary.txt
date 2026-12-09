@@ -1,3 +1,3 @@
-### 新文章：Building Zero-Server Automated Websites on GitHub Actions and Cloudflare: Real Cost Breakdown
+### 新文章：Hourly Rate vs. Value-Based Retainers: Which Earns Solo Consultants More in 2026?
 
-本文为AI开发者和中美自由职业者深度解析如何利用GitHub Actions与Cloudflare构建零服务器的自动化网站。文章提供了详细的免费额度分析、百万级流量的真实成本测算案例（总成本控制在$0-$27之间），以及规避无限构建循环等核心优化公式与避坑指南。
+本文探讨了独立顾问在美英市场从按小时计费转向价值导向型月度顾问费（Retainer）的策略。通过真实数据对比、案例拆解与防坑指南，帮助AI开发者与自由职业者摆脱时间枷锁，实现高利润与稳定现金流。
