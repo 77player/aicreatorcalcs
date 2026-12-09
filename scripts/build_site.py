@@ -1,0 +1,1070 @@
+import datetime
+import email.utils
+import html
+import json
+import subprocess
+import sys
+import textwrap
+from pathlib import Path
+
+try:
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "Pillow"])
+    from PIL import Image, ImageDraw, ImageFont
+
+DATA_FILE = Path("data/articles.json")
+DIST = Path("dist")
+
+GUMROAD_TOOLKIT_URL = "https://rokhjow.gumroad.com/l/qoczje"
+
+GUMROAD_CTA_HTML = f"""
+<section class="my-8 rounded-2xl bg-gradient-to-br from-emerald-950/90 via-slate-900 to-slate-950 border border-emerald-500/40 p-6 sm:p-7 shadow-xl">
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+    <div class="space-y-2 max-w-2xl">
+      <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-extrabold tracking-wide uppercase">
+        Excel + PDF Toolkit · One-Time $15
+      </div>
+      <h3 class="text-xl sm:text-2xl font-black text-white leading-tight">
+        2026–2027 Creator Income, Sponsorship &amp; Tax Tracker
+      </h3>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        Stop paying $35–$55/month for accounting software. Track AdSense, brand deals, affiliate payouts, deductible write-offs, and automatic Quarterly Tax Reserves in one clean Excel/Google Sheets workbook + printable 2-page PDF Tax Write-Off Checklist.
+      </p>
+    </div>
+    <div class="flex-shrink-0 flex flex-col items-start md:items-end gap-2">
+      <a href="{GUMROAD_TOOLKIT_URL}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-sm sm:text-base transition-all shadow-lg shadow-emerald-500/20 whitespace-nowrap">
+        Get the Toolkit — $15 →
+      </a>
+      <span class="text-xs text-slate-400">Instant digital download · Works in Excel &amp; Google Sheets</span>
+    </div>
+  </div>
+</section>
+"""
+
+SITE_URL = "https://aicreatorcalcs.com"
+ADSENSE_CLIENT = ""  # Fill ca-pub-XXXXXXXXXXXXXXXX after AdSense approval
+
+TOOLS = [
+    {
+        "slug": "youtube-money",
+        "badge": "Creator Earnings",
+        "title": "YouTube AdSense & RPM Earnings Calculator (2026)",
+        "short": "YouTube RPM Calc",
+        "desc": "Estimate daily, monthly, and yearly YouTube ad revenue by niche RPM, views, and Shorts vs. long-form split.",
+        "pin_cards": [
+            ("Finance / Tech RPM", "$14 - $18 / 1K", "Typical Tier-1 US/UK YouTube RPM"),
+            ("10,000 Daily Views", "$3,000 - $5,400 / mo", "Estimated long-form AdSense range"),
+            ("Shorts vs Long-Form", "100x+ RPM Gap", "Model your exact channel mix free"),
+        ],
+    },
+    {
+        "slug": "ai-token-cost",
+        "badge": "AI & Developers",
+        "title": "AI API Token Cost Calculator (Gemini, GPT & Claude)",
+        "short": "AI Token Cost",
+        "desc": "Compare monthly and annual LLM API costs across Gemini 3.5 Flash-Lite, Gemini 3.6 Flash, and custom model rates.",
+        "pin_cards": [
+            ("Flash-Lite Tier", "$0.30 / $2.50", "Per 1M input / output tokens (2026)"),
+            ("500 Daily Requests", "< $35 / month", "Estimated automated agent API spend"),
+            ("Instant Side-by-Side", "4 Model Tiers", "Avoid surprise monthly AI bills"),
+        ],
+    },
+    {
+        "slug": "freelance-rate",
+        "badge": "Solo Business",
+        "title": "Freelance Hourly & Day Rate Calculator",
+        "short": "Freelance Rate",
+        "desc": "Calculate your exact hourly rate, day rate, and monthly retainer after taxes, expenses, and non-billable time.",
+        "pin_cards": [
+            ("$90,000 Net Target", "$112 / hour", "At 25 billable hrs/wk & 30% tax/overhead"),
+            ("Recommended Day Rate", "$784 / day", "7-hour client engagement benchmark"),
+            ("Stop Undercharging", "Tax + Vacation Built In", "Calculate your real rate in 10 seconds"),
+        ],
+    },
+    {
+        "slug": "saas-roi",
+        "badge": "SaaS & Indie",
+        "title": "SaaS MRR, LTV & Break-Even Calculator",
+        "short": "SaaS MRR & LTV",
+        "desc": "Model customer lifetime value (LTV), churn impact, and break-even subscriber count for digital products.",
+        "pin_cards": [
+            ("$29/mo at 5% Churn", "$580 LTV", "Average customer lifetime value"),
+            ("Healthy LTV : CAC", "3.0x+ Target", "Check if paid ads are profitable"),
+            ("$5,000 MRR Goal", "173 Paid Users", "Model pricing & churn live free"),
+        ],
+    },
+    {
+        "slug": "compound-income",
+        "badge": "Personal Finance",
+        "title": "Creator Wealth & Compound Growth Calculator",
+        "short": "Compound Calc",
+        "desc": "Project long-term portfolio growth and 4%-rule monthly passive income from reinvesting side-hustle earnings.",
+        "pin_cards": [
+            ("$500/mo at 8% Return", "$189,500+", "Projected 15-year compounded balance"),
+            ("4% Safe Withdrawal", "$632 / month", "Estimated passive monthly income"),
+            ("Reinvest Side Income", "Zero Login Needed", "Simulate your freedom timeline free"),
+        ],
+    },
+]
+
+
+def load_font(size, bold=False):
+    candidates = (
+        [
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        ]
+        if bold
+        else [
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        ]
+    )
+    for path in candidates:
+        if Path(path).exists():
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
+
+
+def generate_pin_image(out_path, badge, headline, subline, cards):
+    W, H = 1000, 1500
+    img = Image.new("RGB", (W, H), (11, 15, 25))
+    draw = ImageDraw.Draw(img)
+
+    draw.rectangle([(0, 0), (W, 18)], fill=(56, 189, 248))
+
+    f_pill = load_font(28, bold=True)
+    draw.rounded_rectangle([(80, 75), (700, 140)], radius=32, fill=(14, 34, 56), outline=(56, 189, 248), width=3)
+    draw.text((112, 92), badge.upper()[:34], fill=(56, 189, 248), font=f_pill)
+
+    f_h1 = load_font(64, bold=True)
+    y = 185
+    for line in textwrap.wrap(headline, width=20)[:3]:
+        draw.text((80, y), line, fill=(255, 255, 255), font=f_h1)
+        y += 80
+
+    f_sub = load_font(32, bold=False)
+    y += 14
+    for line in textwrap.wrap(subline, width=40)[:2]:
+        draw.text((80, y), line, fill=(148, 163, 184), font=f_sub)
+        y += 44
+
+    f_lbl = load_font(30, bold=True)
+    f_val = load_font(52, bold=True)
+    f_note = load_font(26, bold=False)
+    cy = max(y + 42, 565)
+    palette = [(56, 189, 248), (52, 211, 153), (129, 140, 248)]
+
+    for idx, (label, val, note) in enumerate(cards[:3]):
+        accent = palette[idx % len(palette)]
+        draw.rounded_rectangle([(80, cy), (W - 80, cy + 210)], radius=28, fill=(19, 27, 44), outline=accent, width=3)
+        draw.text((120, cy + 26), label[:36], fill=accent, font=f_lbl)
+        draw.text((120, cy + 74), val[:26], fill=(255, 255, 255), font=f_val)
+        draw.text((120, cy + 148), note[:46], fill=(148, 163, 184), font=f_note)
+        cy += 240
+
+    draw.rounded_rectangle([(80, H - 175), (W - 80, H - 75)], radius=24, fill=(56, 189, 248))
+    f_cta = load_font(30, bold=True)
+    cta_text = "Free Calculator -> AICreatorCalcs.com"
+    bbox = draw.textbbox((0, 0), cta_text, font=f_cta)
+    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    draw.text(((W - tw) // 2, H - 125 - th // 2 - 4), cta_text, fill=(11, 15, 25), font=f_cta)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path, format="PNG", optimize=True)
+    return out_path.stat().st_size
+
+
+def render_page(title, desc, body_html, canonical_path="/", schema_json=None, og_image=None):
+    adsense_tag = (
+        f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>'
+        if ADSENSE_CLIENT
+        else "<!-- AdSense script activates once ADSENSE_CLIENT is set -->"
+    )
+    og_img_tag = f'<meta property="og:image" content="{og_image}" />' if og_image else ""
+    schema_tag = (
+        f'<script type="application/ld+json">{json.dumps(schema_json, ensure_ascii=False)}</script>'
+        if schema_json
+        else ""
+    )
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{html.escape(title)} | AICreatorCalcs</title>
+  <meta name="description" content="{html.escape(desc)}" />
+  <meta property="og:title" content="{html.escape(title)} | AICreatorCalcs" />
+  <meta property="og:description" content="{html.escape(desc)}" />
+  <meta property="og:type" content="website" />
+  {og_img_tag}
+  <link rel="canonical" href="{SITE_URL}{canonical_path}" />
+  <link rel="alternate" type="application/rss+xml" title="AICreatorCalcs RSS" href="{SITE_URL}/rss.xml" />
+  {adsense_tag}
+  {schema_tag}
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    html, body {{ background-color: #0B0F19; color: #F1F5F9; overflow-x: hidden; }}
+    .accent-grad {{ background: linear-gradient(135deg,#38BDF8,#6366F1 55%,#34D399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }}
+    .glass {{ background: rgba(11,15,25,0.92); backdrop-filter: blur(12px); }}
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+  <header class="sticky top-0 z-30 glass border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <a href="/" class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center text-slate-950 font-black text-sm">AC</span>
+        <span class="leading-tight">
+          <span class="block font-black text-white text-sm sm:text-base">AICreatorCalcs</span>
+          <span class="block text-[10px] text-sky-400 font-semibold">Free Pro Calculators &amp; Guides</span>
+        </span>
+      </a>
+      <nav class="flex items-center gap-2 sm:gap-4 text-xs font-bold text-slate-300">
+        <a href="/tools/youtube-money.html" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-400 text-sky-300">YouTube Calc</a>
+        <a href="/tools/ai-token-cost.html" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 text-emerald-300 hidden sm:inline">AI Cost</a>
+        <a href="/tools/freelance-rate.html" class="hover:text-white hidden md:inline">Freelance</a>
+        <a href="/guides.html" class="px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-extrabold">Guides</a>
+        <a href="https://rokhjow.gumroad.com/l/qoczje" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold hidden sm:inline">Tax Toolkit ($15)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+    {body_html}
+  </main>
+
+  <footer class="border-t border-slate-800 bg-slate-950/80 mt-12">
+    <div class="max-w-5xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div>© {datetime.date.today().year} AICreatorCalcs.com · Practical Calculators for Creators &amp; Builders</div>
+      <div class="flex flex-wrap items-center gap-4 font-semibold">
+        <a href="/rss.xml" class="hover:text-sky-400">RSS Feed</a>
+        <a href="/guides.html" class="hover:text-sky-400">Guides</a>
+        <a href="/about.html" class="hover:text-white">About</a>
+        <a href="/privacy.html" class="hover:text-white">Privacy Policy</a>
+        <a href="/terms.html" class="hover:text-white">Terms</a>
+        <a href="/disclaimer.html" class="hover:text-white">Disclosure</a>
+        <a href="/contact.html" class="hover:text-white">Contact</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>"""
+
+
+def youtube_tool_html():
+    return """
+    <section class="max-w-3xl mx-auto">
+      <div class="inline-block px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-bold mb-3">CREATOR REVENUE CALCULATOR</div>
+      <h1 class="text-2xl sm:text-4xl font-black text-white mb-2">YouTube AdSense &amp; RPM Earnings Calculator (2026)</h1>
+      <p class="text-sm text-slate-400 mb-6">Estimate your daily, monthly, and annual YouTube ad income based on views, content niche RPM, and audience tier.</p>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">Daily Views: <span id="yt-v-lbl" class="text-sky-400">10,000</span></label>
+            <input id="yt-views" type="range" min="500" max="200000" step="500" value="10000" class="w-full accent-sky-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">Content Niche (Typical US/Tier-1 RPM)</label>
+            <select id="yt-niche" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white">
+              <option value="18">Personal Finance &amp; Investing ($18 RPM)</option>
+              <option value="14">AI, Software &amp; B2B Tech ($14 RPM)</option>
+              <option value="10" selected>Business, Productivity &amp; Career ($10 RPM)</option>
+              <option value="5">Education &amp; Documentaries ($5 RPM)</option>
+              <option value="2.5">Gaming &amp; Entertainment ($2.50 RPM)</option>
+              <option value="0.08">YouTube Shorts ($0.08 RPM)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800"><div class="text-xs text-slate-400">Daily</div><div id="yt-day" class="text-xl sm:text-2xl font-black text-white mt-1">$100</div></div>
+          <div class="p-4 rounded-xl bg-slate-950 border border-sky-500/40"><div class="text-xs text-sky-300 font-bold">Monthly</div><div id="yt-mo" class="text-xl sm:text-2xl font-black text-sky-400 mt-1">$3,000</div></div>
+          <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/40"><div class="text-xs text-emerald-300 font-bold">Yearly</div><div id="yt-yr" class="text-xl sm:text-2xl font-black text-emerald-400 mt-1">$36,500</div></div>
+        </div>
+      </div>
+    </section>
+    <script>
+      function calcYT() {
+        const v = Number(document.getElementById('yt-views').value);
+        const rpm = Number(document.getElementById('yt-niche').value);
+        document.getElementById('yt-v-lbl').textContent = v.toLocaleString();
+        const day = (v / 1000) * rpm;
+        document.getElementById('yt-day').textContent = '$' + Math.round(day).toLocaleString();
+        document.getElementById('yt-mo').textContent = '$' + Math.round(day * 30).toLocaleString();
+        document.getElementById('yt-yr').textContent = '$' + Math.round(day * 365).toLocaleString();
+      }
+      document.getElementById('yt-views').addEventListener('input', calcYT);
+      document.getElementById('yt-niche').addEventListener('change', calcYT);
+      calcYT();
+    </script>"""
+
+
+def ai_token_tool_html():
+    return """
+    <section class="max-w-3xl mx-auto">
+      <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold mb-3">AI DEVELOPER COST TOOL</div>
+      <h1 class="text-2xl sm:text-4xl font-black text-white mb-2">AI API Token Cost Calculator (2026 Models)</h1>
+      <p class="text-sm text-slate-400 mb-6">Calculate monthly and annual LLM API spend based on daily requests and average prompt/output token counts.</p>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">Daily API Requests</label><input id="ai-req" type="number" min="1" value="500" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white" /></div>
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">Avg Input Tokens</label><input id="ai-in" type="number" min="10" value="1500" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white" /></div>
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">Avg Output Tokens</label><input id="ai-out" type="number" min="10" value="800" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white" /></div>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950">
+          <table class="w-full text-xs sm:text-sm">
+            <thead class="bg-slate-900 text-sky-400"><tr><th class="p-3 text-left">Model Tier</th><th class="p-3 text-left">In / Out (1M)</th><th class="p-3 text-left">Monthly</th><th class="p-3 text-left">Annual</th></tr></thead>
+            <tbody id="ai-tbody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <script>
+      const MODELS = [['Gemini 3.5 Flash-Lite', 0.30, 2.50], ['Gemini 3.6 Flash', 0.75, 3.75], ['Frontier Flagship Tier', 2.00, 10.00], ['Heavy Reasoning Tier', 3.00, 15.00]];
+      function calcAI() {
+        const req = Math.max(0, Number(document.getElementById('ai-req').value) || 0);
+        const inp = Math.max(0, Number(document.getElementById('ai-in').value) || 0);
+        const out = Math.max(0, Number(document.getElementById('ai-out').value) || 0);
+        const moIn = (req * inp * 30) / 1e6, moOut = (req * out * 30) / 1e6;
+        document.getElementById('ai-tbody').innerHTML = MODELS.map(([name, pi, po]) => {
+          const mo = moIn * pi + moOut * po;
+          return `<tr><td class="p-3 font-bold text-white">${name}</td><td class="p-3 text-slate-400">$${pi.toFixed(2)} / $${po.toFixed(2)}</td><td class="p-3 text-emerald-400 font-bold">$${mo.toFixed(2)}</td><td class="p-3 text-sky-300 font-bold">$${(mo*12).toFixed(2)}</td></tr>`;
+        }).join('');
+      }
+      ['ai-req','ai-in','ai-out'].forEach(id => document.getElementById(id).addEventListener('input', calcAI));
+      calcAI();
+    </script>"""
+
+
+def freelance_tool_html():
+    return """
+    <section class="max-w-3xl mx-auto">
+      <div class="inline-block px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-bold mb-3">SOLO BUSINESS PRICING</div>
+      <h1 class="text-2xl sm:text-4xl font-black text-white mb-2">Freelance Hourly &amp; Day Rate Calculator</h1>
+      <p class="text-sm text-slate-400 mb-6">Convert your target annual take-home income into an accurate hourly rate and day rate after taxes and non-billable hours.</p>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">Target Net ($/yr)</label><input id="fl-inc" type="number" value="90000" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" /></div>
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">Billable Hrs/Wk</label><input id="fl-hrs" type="number" value="25" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" /></div>
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">Work Weeks/Yr</label><input id="fl-wks" type="number" value="46" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" /></div>
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">Tax + Overhead %</label><input id="fl-tax" type="number" value="30" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" /></div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-4 rounded-xl bg-slate-950 border border-sky-500/40"><div class="text-xs text-sky-300 font-bold">Hourly Rate</div><div id="fl-hr" class="text-2xl font-black text-sky-400 mt-1">$112</div></div>
+          <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/40"><div class="text-xs text-emerald-300 font-bold">Day Rate (7h)</div><div id="fl-day" class="text-2xl font-black text-emerald-400 mt-1">$784</div></div>
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800"><div class="text-xs text-slate-400">Gross Needed</div><div id="fl-gross" class="text-2xl font-black text-white mt-1">$128,571</div></div>
+        </div>
+      </div>
+    </section>
+    <script>
+      function calcFL() {
+        const inc = Math.max(0, Number(document.getElementById('fl-inc').value) || 0);
+        const hrs = Math.max(1, Number(document.getElementById('fl-hrs').value) || 1);
+        const wks = Math.max(1, Number(document.getElementById('fl-wks').value) || 1);
+        const tax = Math.min(80, Math.max(0, Number(document.getElementById('fl-tax').value) || 0)) / 100;
+        const gross = inc / (1 - tax), hourly = gross / (hrs * wks);
+        document.getElementById('fl-hr').textContent = '$' + Math.ceil(hourly).toLocaleString();
+        document.getElementById('fl-day').textContent = '$' + Math.ceil(hourly * 7).toLocaleString();
+        document.getElementById('fl-gross').textContent = '$' + Math.round(gross).toLocaleString();
+      }
+      ['fl-inc','fl-hrs','fl-wks','fl-tax'].forEach(id => document.getElementById(id).addEventListener('input', calcFL));
+      calcFL();
+    </script>"""
+
+
+def saas_tool_html():
+    return """
+    <section class="max-w-3xl mx-auto">
+      <div class="inline-block px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-bold mb-3">SAAS &amp; INDIE HACKER TOOL</div>
+      <h1 class="text-2xl sm:text-4xl font-black text-white mb-2">SaaS MRR, LTV &amp; Break-Even Calculator</h1>
+      <p class="text-sm text-slate-400 mb-6">Model subscription unit economics: customer lifetime value (LTV), LTV:CAC ratio, and paid users needed.</p>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">Price ($/mo)</label><input id="sa-p" type="number" value="29" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" /></div>
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">Monthly Churn %</label><input id="sa-ch" type="number" step="0.5" value="5" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" /></div>
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">CAC ($)</label><input id="sa-cac" type="number" value="120" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" /></div>
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">Goal MRR ($)</label><input id="sa-goal" type="number" value="5000" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" /></div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/40"><div class="text-xs text-emerald-300 font-bold">Customer LTV</div><div id="sa-ltv" class="text-2xl font-black text-emerald-400 mt-1">$580</div></div>
+          <div class="p-4 rounded-xl bg-slate-950 border border-sky-500/40"><div class="text-xs text-sky-300 font-bold">LTV : CAC</div><div id="sa-ratio" class="text-2xl font-black text-sky-400 mt-1">4.8x</div></div>
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800"><div class="text-xs text-slate-400">Paid Users Needed</div><div id="sa-users" class="text-2xl font-black text-white mt-1">173</div></div>
+        </div>
+      </div>
+    </section>
+    <script>
+      function calcSA() {
+        const p = Math.max(1, Number(document.getElementById('sa-p').value) || 1);
+        const ch = Math.max(0.1, Number(document.getElementById('sa-ch').value) || 0.1) / 100;
+        const cac = Math.max(1, Number(document.getElementById('sa-cac').value) || 1);
+        const goal = Math.max(0, Number(document.getElementById('sa-goal').value) || 0);
+        const ltv = p / ch;
+        document.getElementById('sa-ltv').textContent = '$' + Math.round(ltv).toLocaleString();
+        document.getElementById('sa-ratio').textContent = (ltv / cac).toFixed(1) + 'x';
+        document.getElementById('sa-users').textContent = Math.ceil(goal / p).toLocaleString();
+      }
+      ['sa-p','sa-ch','sa-cac','sa-goal'].forEach(id => document.getElementById(id).addEventListener('input', calcSA));
+      calcSA();
+    </script>"""
+
+
+def compound_tool_html():
+    return """
+    <section class="max-w-3xl mx-auto">
+      <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold mb-3">PASSIVE INCOME PLANNER</div>
+      <h1 class="text-2xl sm:text-4xl font-black text-white mb-2">Creator Wealth &amp; Compound Growth Calculator</h1>
+      <p class="text-sm text-slate-400 mb-6">Project long-term portfolio growth and 4%-rule monthly passive income from reinvesting side-hustle profits.</p>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">Starting ($)</label><input id="cp-init" type="number" value="5000" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" /></div>
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">Monthly Add ($)</label><input id="cp-mo" type="number" value="500" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" /></div>
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">Annual Return %</label><input id="cp-r" type="number" step="0.5" value="8" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" /></div>
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">Years</label><input id="cp-y" type="number" value="15" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" /></div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/40"><div class="text-xs text-emerald-300 font-bold">Future Balance</div><div id="cp-bal" class="text-xl sm:text-2xl font-black text-emerald-400 mt-1">$189,538</div></div>
+          <div class="p-4 rounded-xl bg-slate-950 border border-sky-500/40"><div class="text-xs text-sky-300 font-bold">Total Profit</div><div id="cp-prof" class="text-xl sm:text-2xl font-black text-sky-400 mt-1">$94,538</div></div>
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800"><div class="text-xs text-slate-400">4% Rule / Mo</div><div id="cp-pass" class="text-xl sm:text-2xl font-black text-white mt-1">$632</div></div>
+        </div>
+      </div>
+    </section>
+    <script>
+      function calcCP() {
+        const init = Math.max(0, Number(document.getElementById('cp-init').value) || 0);
+        const mo = Math.max(0, Number(document.getElementById('cp-mo').value) || 0);
+        const r = Math.max(0, Number(document.getElementById('cp-r').value) || 0) / 100 / 12;
+        const n = Math.max(1, Number(document.getElementById('cp-y').value) || 1) * 12;
+        const bal = r > 0 ? init * Math.pow(1 + r, n) + mo * ((Math.pow(1 + r, n) - 1) / r) : init + mo * n;
+        const contrib = init + mo * n;
+        document.getElementById('cp-bal').textContent = '$' + Math.round(bal).toLocaleString();
+        document.getElementById('cp-prof').textContent = '$' + Math.round(bal - contrib).toLocaleString();
+        document.getElementById('cp-pass').textContent = '$' + Math.round((bal * 0.04) / 12).toLocaleString();
+      }
+      ['cp-init','cp-mo','cp-r','cp-y'].forEach(id => document.getElementById(id).addEventListener('input', calcCP));
+      calcCP();
+    </script>"""
+
+
+def build_rss(items):
+    now_rfc = email.utils.format_datetime(datetime.datetime.now(datetime.timezone.utc))
+    item_xml = [
+        f"    <item>\n"
+        f"      <title>{html.escape(it['title'])}</title>\n"
+        f"      <link>{it['link']}</link>\n"
+        f"      <guid isPermaLink=\"true\">{it['link']}</guid>\n"
+        f"      <pubDate>{it['pubDate']}</pubDate>\n"
+        f"      <description>{html.escape(it['desc'])}</description>\n"
+        f"      <enclosure url=\"{it['img_url']}\" length=\"{it['img_len']}\" type=\"image/png\" />\n"
+        f"      <media:content url=\"{it['img_url']}\" medium=\"image\" type=\"image/png\" width=\"1000\" height=\"1500\" />\n"
+        f"    </item>"
+        for it in items
+    ]
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">\n'
+        "  <channel>\n"
+        "    <title>AICreatorCalcs — Free AI, Creator &amp; Freelance Calculators</title>\n"
+        f"    <link>{SITE_URL}/</link>\n"
+        "    <description>Interactive YouTube RPM, AI API token cost, freelance rate, and SaaS unit economics calculators.</description>\n"
+        f"    <lastBuildDate>{now_rfc}</lastBuildDate>\n"
+        + "\n".join(item_xml)
+        + "\n  </channel>\n</rss>\n"
+    )
+
+
+
+BENCHMARK_PAGES = [
+    {
+        "slug": "youtube-10k-views-earnings",
+        "cluster": "YouTube RPM",
+        "title": "How Much Does YouTube Pay for 10,000 Views? (2026 RPM Breakdown)",
+        "desc": "Realistic 2026 YouTube AdSense payout for 10,000 long-form views across Finance, Tech, Gaming, and Entertainment niches.",
+        "tool_slug": "youtube-money",
+        "tool_name": "YouTube Money & RPM Calculator",
+        "cards": [("Low Niche (Gaming)", "$15-$35"), ("Mid Niche (Tech/Edu)", "$45-$90"), ("High Niche (Finance)", "$120-$220")],
+        "rows": [
+            ("Personal Finance & Investing", "$12.00 – $22.00", "$120 – $220", "High US/UK advertiser bids"),
+            ("AI, SaaS & Software Tutorials", "$8.00 – $15.00", "$80 – $150", "B2B software demand"),
+            ("General Tech & Productivity", "$4.50 – $9.00", "$45 – $90", "Broad tier-1 audience"),
+            ("Gaming & Entertainment", "$1.50 – $3.50", "$15 – $35", "Younger global demographics"),
+        ],
+        "cols": ("Content Niche", "Typical 2026 RPM", "Est. 10K Views Payout", "Primary Driver"),
+        "takeaway": "10,000 views alone rarely replaces a paycheck via AdSense, but in high-intent niches like Finance or AI software, 10K targeted views can easily generate $150–$600+ when paired with a $15 digital template or affiliate link.",
+        "faq_q": "Does YouTube pay for 10,000 views if my channel is not monetized yet?",
+        "faq_a": "No. You must join the YouTube Partner Program (1,000 subscribers and 4,000 public watch hours in 12 months, or 10M valid Shorts views in 90 days) before AdSense revenue begins."
+    },
+    {
+        "slug": "youtube-100k-views-earnings",
+        "cluster": "YouTube RPM",
+        "title": "How Much Does YouTube Pay for 100,000 Views in 2026?",
+        "desc": "See how much 100,000 YouTube views earn in 2026 by audience geography (US, UK, Canada, India) and video length.",
+        "tool_slug": "youtube-money",
+        "tool_name": "YouTube Money & RPM Calculator",
+        "cards": [("US/UK Finance 100K", "$1.2K-$2.2K"), ("US Tech/AI 100K", "$800-$1.5K"), ("Global Gaming 100K", "$150-$350")],
+        "rows": [
+            ("United States / Australia", "$8.00 – $20.00", "$800 – $2,000", "Highest ad auction density"),
+            ("United Kingdom / Canada", "$6.00 – $14.00", "$600 – $1,400", "Strong English tier-1 RPM"),
+            ("Western Europe (DE/FR/NL)", "$4.00 – $9.00", "$400 – $900", "Solid commercial CPM"),
+            ("Developing Markets (Global Mix)", "$0.60 – $2.00", "$60 – $200", "Volume-driven monetization"),
+        ],
+        "cols": ("Primary Audience Region", "Typical RPM Range", "Est. 100K Views Payout", "Monetization Note"),
+        "takeaway": "Geography changes YouTube AdSense payouts by up to 10x. Videos over 8 minutes unlock mid-roll ads, typically lifting RPM by 25%–45% compared to 4-minute uploads.",
+        "faq_q": "How much tax should I set aside on $1,500 of YouTube income?",
+        "faq_a": "For US solo creators (1099 self-employed), setting aside 25%–30% of net profit ($375–$450 on $1,500 profit) covers self-employment and estimated income taxes."
+    },
+    {
+        "slug": "youtube-1m-views-earnings",
+        "cluster": "YouTube RPM",
+        "title": "How Much Does YouTube Pay for 1 Million Views in 2026?",
+        "desc": "Complete 2026 breakdown of 1,000,000 YouTube views earnings: Long-form AdSense vs Shorts vs Brand Sponsorships.",
+        "tool_slug": "youtube-money",
+        "tool_name": "YouTube Money & RPM Calculator",
+        "cards": [("Long-Form Average", "$3.5K-$8K"), ("High-RPM Finance", "$12K-$22K"), ("YouTube Shorts 1M", "$40-$120")],
+        "rows": [
+            ("Long-Form Finance / Business", "$12.00 – $22.00", "$12,000 – $22,000", "Top-tier AdSense + sponsors"),
+            ("Long-Form Tech / Tutorials", "$6.00 – $12.00", "$6,000 – $12,000", "High search intent"),
+            ("Long-Form Lifestyle / Vlogs", "$2.50 – $5.00", "$2,500 – $5,000", "Broad consumer ads"),
+            ("YouTube Shorts (Vertical)", "$0.04 – $0.12", "$40 – $120", "Pooled Shorts feed revenue"),
+        ],
+        "cols": ("Format & Niche", "2026 RPM", "1M Views AdSense", "Notes"),
+        "takeaway": "A single 1M-view long-form video in Finance or AI can fund an entire quarter of creator expenses—just remember YouTube does not withhold US taxes, so reserve your quarterly tax share immediately.",
+        "faq_q": "Why does YouTube take 45% of ad revenue?",
+        "faq_a": "For long-form watch-page ads, creators receive 55% of net ad revenue while YouTube keeps 45%. Your displayed RPM already reflects your 55% share."
+    },
+    {
+        "slug": "youtube-shorts-1m-views-pay",
+        "cluster": "YouTube RPM",
+        "title": "YouTube Shorts 1 Million Views Payout: Real 2026 RPM Benchmarks",
+        "desc": "Why 1M YouTube Shorts views pay $40–$120 in AdSense and how creators monetize Shorts traffic through funnels.",
+        "tool_slug": "youtube-money",
+        "tool_name": "YouTube Money & RPM Calculator",
+        "cards": [("US Shorts RPM", "$0.08-$0.14"), ("Global Shorts RPM", "$0.03-$0.06"), ("1M Views Typical", "$50-$110")],
+        "rows": [
+            ("US / UK / CA Majority", "$0.08 – $0.14", "$80 – $140", "Highest Shorts pool share"),
+            ("Mixed English Global", "$0.04 – $0.08", "$40 – $80", "Typical international channel"),
+            ("Emerging Markets Heavy", "$0.01 – $0.03", "$10 – $30", "Low advertiser CPM"),
+            ("Shorts + Digital Product Link", "0.1% conv.", "$1,500+ (at $15)", "Direct product beats ad pool"),
+        ],
+        "cols": ("Traffic Profile", "Shorts RPM", "1M Views Revenue", "Strategy"),
+        "takeaway": "Treat YouTube Shorts as free top-of-funnel discovery, not an AdSense engine. Converting even 0.05% of 1M Shorts viewers into a $15 toolkit yields $7,500—over 60x the Shorts ad payout.",
+        "faq_q": "Why is Shorts RPM so much lower than long-form RPM?",
+        "faq_a": "Ads appear between Shorts rather than on every video, and the shared Creator Pool allocates 45% to creators after music licensing deductions."
+    },
+    {
+        "slug": "youtube-finance-vs-gaming-rpm",
+        "cluster": "YouTube RPM",
+        "title": "YouTube Finance vs Gaming vs Tech RPM: Which Niche Pays 6x More?",
+        "desc": "Side-by-side 2026 RPM comparison showing how many monthly views you need to hit $3,000/month in each niche.",
+        "tool_slug": "youtube-money",
+        "tool_name": "YouTube Money & RPM Calculator",
+        "cards": [("Finance $3K/mo", "~200K views"), ("AI/SaaS $3K/mo", "~300K views"), ("Gaming $3K/mo", "~1.2M views")],
+        "rows": [
+            ("Personal Finance / Taxes", "$15.00 avg", "200,000 views", "Credit cards, brokers, tax apps"),
+            ("AI Tools & B2B Software", "$10.00 avg", "300,000 views", "SaaS trials & cloud credits"),
+            ("Real Estate & Relocation", "$9.00 avg", "333,000 views", "Mortgages, FX, insurance"),
+            ("Mobile Gaming & Esports", "$2.50 avg", "1,200,000 views", "High volume, lower CPM"),
+        ],
+        "cols": ("Niche Category", "Avg 2026 RPM", "Views for $3,000/mo", "Main Advertisers"),
+        "takeaway": "Choosing a high-RPM niche reduces the traffic required to hit full-time income by 5x–6x, making solo content businesses far more sustainable.",
+        "faq_q": "Can a gaming channel still make good money?",
+        "faq_a": "Yes—gaming channels compensate for lower RPM with much higher view ceilings, live stream memberships, and gaming gear or ping-booster affiliate commissions."
+    },
+    {
+        "slug": "gemini-3-5-flash-lite-pricing",
+        "cluster": "AI API Costs",
+        "title": "Gemini 3.5 Flash-Lite API Cost Calculator & Monthly Token Budget (2026)",
+        "desc": "Calculate exact monthly API bills for Gemini 3.5 Flash-Lite ($0.30/1M input, $2.50/1M output) across real production workloads.",
+        "tool_slug": "ai-token-cost",
+        "tool_name": "AI API Token Cost Calculator",
+        "cards": [("Input / 1M Tokens", "$0.30"), ("Output / 1M Tokens", "$2.50"), ("1,000 Articles Est.", "~$5.60 total")],
+        "rows": [
+            ("100 Daily SEO Articles (1K in / 2K out)", "100K / 200K tokens", "$0.53 / day", "$15.90 / month"),
+            ("10,000 Support Replies (1.5K in / 400 out)", "15M / 4M tokens", "$14.50 / batch", "Great for SMB bots"),
+            ("1,000 Document Summaries (5K in / 500 out)", "5M / 500K tokens", "$2.75 / batch", "Ultra-low batch cost"),
+            ("Solo Site (1 Article/Day)", "30K / 60K monthly", "$0.16 / month", "Fits inside free tier"),
+        ],
+        "cols": ("Workload Scenario", "Token Volume", "Estimated Cost", "Notes"),
+        "takeaway": "At $0.30 input and $2.50 output per million tokens, lightweight 2026 models let indie developers run automated publishing pipelines for pennies per month.",
+        "faq_q": "How many English words equal 1,000 tokens?",
+        "faq_a": "Roughly 750 English words equal 1,000 tokens. JSON formatting and system instructions add extra input tokens."
+    },
+    {
+        "slug": "ai-chatbot-100k-messages-cost",
+        "cluster": "AI API Costs",
+        "title": "How Much Does 100,000 AI Chatbot Messages Cost per Month? (2026)",
+        "desc": "Compare monthly LLM API spend for 100,000 customer support messages across lightweight, mid-tier, and flagship models.",
+        "tool_slug": "ai-token-cost",
+        "tool_name": "AI API Token Cost Calculator",
+        "cards": [("Lightweight Tier", "$115-$160/mo"), ("Mid-Tier Model", "$330-$600/mo"), ("Flagship Tier", "$900-$2.5K/mo")],
+        "rows": [
+            ("Flash-Lite Class ($0.30 in / $2.50 out)", "150M in / 30M out", "$120 / month", "Best for FAQ & routing"),
+            ("Standard Mid-Tier ($1.25 in / $5.00 out)", "150M in / 30M out", "$337 / month", "Balanced quality/cost"),
+            ("Flagship Reasoning ($3.00 in / $15.00 out)", "150M in / 30M out", "$900 / month", "Complex multi-step tasks"),
+            ("Hybrid Router (85% Lite + 15% Flagship)", "150M in / 30M out", "$237 / month", "Best margin strategy"),
+        ],
+        "cols": ("Model Architecture", "Monthly Tokens (1.5K in / 300 out)", "Monthly API Bill", "Recommendation"),
+        "takeaway": "Routing 85% of routine messages to a Flash-Lite tier and escalating only 15% to a flagship model cuts AI SaaS COGS by over 70% without hurting user satisfaction.",
+        "faq_q": "Why do multi-turn chat histories inflate token bills?",
+        "faq_a": "Every new user turn resends the previous conversation history as input tokens unless you summarize older turns or enable prompt caching."
+    },
+    {
+        "slug": "llm-api-cost-1m-tokens-compared",
+        "cluster": "AI API Costs",
+        "title": "1 Million Tokens Cost Comparison: Budget vs Flagship AI Models (2026)",
+        "desc": "Understand the true blended cost of 1M input + 1M output tokens across modern LLM tiers so your SaaS stays profitable.",
+        "tool_slug": "ai-token-cost",
+        "tool_name": "AI API Token Cost Calculator",
+        "cards": [("Output vs Input", "4x-8x pricier"), ("Budget Blended", "$1.40-$2.80"), ("Flagship Blended", "$15-$30+")],
+        "rows": [
+            ("Ultra-Light Extraction / Classification", "$0.10 – $0.30", "$0.40 – $2.50", "High-volume pipelines"),
+            ("General Production Chat", "$0.50 – $1.50", "$2.00 – $6.00", "Customer-facing apps"),
+            ("Deep Coding & Architecture", "$3.00 – $5.00", "$15.00 – $25.00", "Developer workflows"),
+            ("Long-Context Research", "$2.50 – $10.00", "$10.00 – $30.00", "Heavy PDF/repo analysis"),
+        ],
+        "cols": ("Model Tier", "Input / 1M Tokens", "Output / 1M Tokens", "Best Use Case"),
+        "takeaway": "Output tokens cost 4x to 8x more than input tokens on almost every provider. Enforcing concise structured JSON schemas is the fastest way to slash monthly API bills.",
+        "faq_q": "Should I track AI API bills as a business tax deduction?",
+        "faq_a": "Yes—API usage fees, cloud hosting, and developer software subscriptions are standard deductible business expenses for solo builders and creators."
+    },
+    {
+        "slug": "ai-content-pipeline-monthly-cost",
+        "cluster": "AI API Costs",
+        "title": "Automated AI Content Site API Cost: 30 vs 300 Articles per Month",
+        "desc": "Real infrastructure and token cost math for running an automated static site on GitHub Actions + Cloudflare Workers.",
+        "tool_slug": "ai-token-cost",
+        "tool_name": "AI API Token Cost Calculator",
+        "cards": [("GitHub + Cloudflare", "$0 / month"), (".com Domain Cost", "~$0.93 / mo"), ("30 Articles API", "<$0.25 / mo")],
+        "rows": [
+            ("1 Article / Day (30/mo)", "45K in / 75K out", "$0.20 / month", "Fits free tier easily"),
+            ("3 Sites x 1/Day (90/mo)", "135K in / 225K out", "$0.60 / month", "Under $1/mo total"),
+            ("10 Articles / Day (300/mo)", "450K in / 750K out", "$2.01 / month", "High-scale niche network"),
+            ("Static Hosting + CDN", "Cloudflare Workers", "$0.00 / month", "100K req/day free tier"),
+        ],
+        "cols": ("Publishing Cadence", "Monthly Tokens", "API Cost (Flash-Lite)", "Hosting Note"),
+        "takeaway": "A 3-site automated static portfolio costs roughly $34/year in domain renewals and under $1/month in API usage—meaning just 3 sales of a $15 digital toolkit covers an entire year of overhead.",
+        "faq_q": "Do I need a paid VPS server to run daily publishing scripts?",
+        "faq_a": "No. GitHub Actions provides free scheduled cron minutes for public repositories, and Cloudflare Workers serves static HTML assets globally at zero monthly cost."
+    },
+    {
+        "slug": "prompt-caching-savings-breakdown",
+        "cluster": "AI API Costs",
+        "title": "How Much Does Prompt Caching Save on High-Volume AI Workflows?",
+        "desc": "See how 50%–75% cached input discounts reduce monthly costs for system prompts, RAG documents, and coding assistants.",
+        "tool_slug": "ai-token-cost",
+        "tool_name": "AI API Token Cost Calculator",
+        "cards": [("Cache Discount", "50%-75% off"), ("Break-Even Hits", "2-3 calls"), ("Best Candidate", "Shared docs")],
+        "rows": [
+            ("10K System Prompt (1,000 calls/day)", "300M input/mo", "$90 -> $25 / mo", "72% input savings"),
+            ("50K Knowledge Base RAG (500 calls/day)", "750M input/mo", "$225 -> $62 / mo", "Major SaaS margin boost"),
+            ("Short 200-Token Prompts", "6M input/mo", "Minimal impact", "Below cache min size"),
+            ("One-Off Batch Scripts", "Varies", "No repeat hits", "Use Batch API instead"),
+        ],
+        "cols": ("Workflow Pattern", "Monthly Input Tokens", "Uncached vs Cached", "Verdict"),
+        "takeaway": "Prompt caching pays off dramatically whenever the same large instructions or reference files are reused across hundreds of user queries within the cache TTL window.",
+        "faq_q": "Does prompt caching reduce output token costs?",
+        "faq_a": "No—caching discounts apply only to repeated input prefix tokens. Output tokens are still billed at standard rates."
+    },
+    {
+        "slug": "freelance-rate-for-100k-income",
+        "cluster": "Freelance Pricing",
+        "title": "What Hourly Rate Do You Need to Make $100,000/Year Freelancing?",
+        "desc": "Stop dividing $100K by 2,000 hours. Account for non-billable time, vacation, business expenses, and 1099 self-employment tax.",
+        "tool_slug": "freelance-rate",
+        "tool_name": "Freelance Hourly Rate Calculator",
+        "cards": [("Naive $50/hr Net", "~$58K/yr"), ("True $100K Net Rate", "$105-$125/hr"), ("Billable Hours/Yr", "1,100-1,300")],
+        "rows": [
+            ("Naive Math ($100K / 2,000 hrs)", "$50 / hr", "$100,000 gross", "~$58K after tax & gaps"),
+            ("65% Billable (1,250 hrs) — Gross Target", "$80 / hr", "$100,000 gross", "~$65K net take-home"),
+            ("True $100K Pre-Tax Profit (+$12K costs)", "$90 / hr", "$112,500 gross", "Covers software/health"),
+            ("True $100K After-Tax Take-Home (30% tax)", "$124 / hr", "$155,000 gross", "Matches $130K W-2 job"),
+        ],
+        "cols": ("Pricing Model", "Required Hourly Rate", "Annual Gross Revenue", "Net Reality"),
+        "takeaway": "Most solo freelancers can only bill 22–26 hours per week after sales, admin, and invoicing. Pricing at $50/hr leaves you far below a $100K corporate salary.",
+        "faq_q": "Why can't freelancers bill 40 hours every week?",
+        "faq_a": "Client outreach, proposals, bookkeeping, revisions, sick days, and unpaid holidays typically consume 30%–40% of a solo consultant's workweek."
+    },
+    {
+        "slug": "freelance-rate-for-150k-income",
+        "cluster": "Freelance Pricing",
+        "title": "Freelance Hourly Rate Needed for $150,000 Net Income (2026 Tax Math)",
+        "desc": "Exact billable hours, overhead, and quarterly tax reserve math to clear $150K as an independent consultant or developer.",
+        "tool_slug": "freelance-rate",
+        "tool_name": "Freelance Hourly Rate Calculator",
+        "cards": [("Target Gross Rev", "$215K-$235K"), ("Hourly (1,250 hrs)", "$175-$190/hr"), ("Best Structure", "Retainers")],
+        "rows": [
+            ("1,000 Billable Hours / Year", "$225 / hr", "$225,000 gross", "High-leverage specialist"),
+            ("1,250 Billable Hours / Year", "$180 / hr", "$225,000 gross", "Sustainable solo cap"),
+            ("1,500 Billable Hours / Year", "$150 / hr", "$225,000 gross", "High burnout risk"),
+            ("4 Retainer Clients @ $4,700/mo", "Value-based", "$225,600 gross", "Predictable cash flow"),
+        ],
+        "cols": ("Capacity Scenario", "Rate Needed", "Annual Gross", "Sustainability"),
+        "takeaway": "Above $150/hr, clients push back on hourly timesheets. Packaging your work into fixed monthly retainers or productized sprints lets you earn $150K+ net while working fewer hours.",
+        "faq_q": "At $150K net profit, should US freelancers consider an S-Corp?",
+        "faq_a": "Many US solo earners consult a CPA around $80K–$100K+ net profit to evaluate whether an S-Corp election reduces self-employment tax after payroll costs."
+    },
+    {
+        "slug": "us-1099-quarterly-tax-breakdown",
+        "cluster": "Freelance Pricing",
+        "title": "US 1099 Creator Quarterly Tax Reserve: Exact Breakdown ($50K–$200K)",
+        "desc": "How much solo creators and 1099 contractors should transfer to a tax savings account every quarter to avoid April shocks.",
+        "tool_slug": "freelance-rate",
+        "tool_name": "Freelance Hourly Rate Calculator",
+        "cards": [("SE Tax Baseline", "15.3%"), ("Safe Reserve Rule", "28%-32% Net"), ("IRS Deadlines", "Apr/Jun/Sep/Jan")],
+        "rows": [
+            ("$40,000 Annual Net Profit", "~25% reserve", "$2,500 / quarter", "$10,000 / year"),
+            ("$75,000 Annual Net Profit", "~28% reserve", "$5,250 / quarter", "$21,000 / year"),
+            ("$120,000 Annual Net Profit", "~31% reserve", "$9,300 / quarter", "$37,200 / year"),
+            ("$200,000 Annual Net Profit", "~34% reserve", "$17,000 / quarter", "$68,000 / year"),
+        ],
+        "cols": ("Annual Net Profit", "Suggested Reserve %", "Quarterly Set-Aside", "Annual Reserve"),
+        "takeaway": "Never calculate tax reserves on gross revenue—log every legitimate software, gear, and home-office deduction first so you only reserve taxes on true net profit.",
+        "faq_q": "What happens if I miss a quarterly estimated tax payment?",
+        "faq_a": "The IRS can assess an underpayment penalty plus interest if you owe $1,000 or more at filing and did not meet safe-harbor withholding rules."
+    },
+    {
+        "slug": "w2-salary-vs-1099-contractor-rate",
+        "cluster": "Freelance Pricing",
+        "title": "W-2 Salary vs 1099 Contractor Rate: The 1.35x–1.5x Conversion Formula",
+        "desc": "Before leaving a full-time W-2 job for a 1099 contract, compare employer payroll taxes, health insurance, 401(k) match, and PTO.",
+        "tool_slug": "freelance-rate",
+        "tool_name": "Freelance Hourly Rate Calculator",
+        "cards": [("Employer FICA Gap", "+7.65%"), ("Unpaid PTO Value", "+8%-10%"), ("Min Multiplier", "1.35x-1.50x")],
+        "rows": [
+            ("$80,000 W-2 Salary ($38.5/hr)", "$54 – $60 / hr", "$108K – $120K", "Break-even 1099 rate"),
+            ("$100,000 W-2 Salary ($48.1/hr)", "$68 – $75 / hr", "$135K – $150K", "Break-even 1099 rate"),
+            ("$130,000 W-2 Salary ($62.5/hr)", "$88 – $98 / hr", "$175K – $195K", "Break-even 1099 rate"),
+            ("$160,000 W-2 Salary ($76.9/hr)", "$108 – $120 / hr", "$216K – $240K", "Break-even 1099 rate"),
+        ],
+        "cols": ("Current W-2 Compensation", "Equivalent 1099 Hourly", "Equivalent 1099 Gross", "Benchmark"),
+        "takeaway": "A $60/hr 1099 contract does NOT pay more than a $100K W-2 job with health insurance, 401(k) matching, and 20 days of PTO. Always multiply your target W-2 equivalent by at least 1.35x.",
+        "faq_q": "What is the biggest hidden cost of switching from W-2 to 1099?",
+        "faq_a": "Paying both halves of FICA (15.3% self-employment tax instead of 7.65%) plus full out-of-pocket health insurance premiums."
+    },
+    {
+        "slug": "creator-sponsorship-pricing-guide",
+        "cluster": "Freelance Pricing",
+        "title": "YouTube & Newsletter Sponsorship Rates: 2026 CPM Benchmarks",
+        "desc": "How much to charge brands for 60-second YouTube integrations and newsletter ads from 10,000 to 500,000 average views.",
+        "tool_slug": "youtube-money",
+        "tool_name": "YouTube Money & RPM Calculator",
+        "cards": [("General Niche CPM", "$15-$25"), ("Tech / AI CPM", "$35-$65"), ("Finance / SaaS", "$50-$90")],
+        "rows": [
+            ("10,000 Avg Views / Video", "$200 – $300", "$400 – $650", "Starter brand deals"),
+            ("25,000 Avg Views / Video", "$500 – $750", "$1,000 – $1,600", "Consistent monthly deals"),
+            ("100,000 Avg Views / Video", "$2,000 – $3,000", "$4,000 – $6,500", "Full-time creator tier"),
+            ("Newsletter (10K Subs, 45% Open)", "$250 – $400", "$500 – $900", "Dedicated or primary slot"),
+        ],
+        "cols": ("Channel / List Size", "Broad Niche Rate", "B2B / Finance Rate", "Deal Stage"),
+        "takeaway": "Track every invoiced brand deal separately from paid deposits—net-30 and net-60 sponsor invoices frequently slip across quarters, distorting your cash flow and tax estimates.",
+        "faq_q": "Should I charge extra for usage rights or whitelisting?",
+        "faq_a": "Yes. Standard sponsorship fees cover organic placement only; paid-ad usage rights or exclusivity typically add 25%–100% per 30–90 days."
+    },
+    {
+        "slug": "micro-saas-10k-mrr-math",
+        "cluster": "SaaS & Wealth",
+        "title": "How Many Paid Users Do You Need to Reach $10,000 MRR?",
+        "desc": "Compare pricing tiers ($9 vs $29 vs $99/mo), free-trial conversion rates, and traffic needed to build a $10K MRR micro-SaaS.",
+        "tool_slug": "saas-roi",
+        "tool_name": "SaaS LTV, CAC & MRR Calculator",
+        "cards": [("At $19/mo Plan", "527 users"), ("At $49/mo Plan", "205 users"), ("At $99/mo Plan", "102 users")],
+        "rows": [
+            ("$9 / month (Consumer)", "1,112 users", "~55,600 trials (2% conv.)", "High support burden"),
+            ("$29 / month (Prosumer)", "345 users", "~11,500 trials (3% conv.)", "Sweet spot for solo devs"),
+            ("$79 / month (Small B2B)", "127 users", "~3,175 trials (4% conv.)", "Lowest churn & best LTV"),
+            ("$199 / month (Agency)", "51 users", "~1,020 demos (5% conv.)", "Fastest path to $10K MRR"),
+        ],
+        "cols": ("Monthly Price Point", "Users for $10K MRR", "Estimated Funnel Volume", "Solo Founder Fit"),
+        "takeaway": "Raising price from $9/mo to $29/mo cuts the customer count required for $10K MRR by 69% and dramatically reduces customer support load.",
+        "faq_q": "What is a healthy LTV:CAC ratio for a bootstrapped micro-SaaS?",
+        "faq_a": "Aim for an LTV:CAC ratio of 3:1 or higher, with CAC payback under 6 months so growth stays self-funded."
+    },
+    {
+        "slug": "saas-churn-impact-on-ltv",
+        "cluster": "SaaS & Wealth",
+        "title": "How 2% vs 5% vs 8% Monthly Churn Changes Your SaaS LTV",
+        "desc": "See why cutting monthly churn from 8% to 3% more than doubles Customer Lifetime Value without spending $1 more on ads.",
+        "tool_slug": "saas-roi",
+        "tool_name": "SaaS LTV, CAC & MRR Calculator",
+        "cards": [("8% Churn Life", "12.5 months"), ("5% Churn Life", "20.0 months"), ("2% Churn Life", "50.0 months")],
+        "rows": [
+            ("2% Monthly Churn (Elite B2B)", "50.0 months", "$2,450 LTV (at $49/mo)", "Compounds rapidly"),
+            ("4% Monthly Churn (Healthy SMB)", "25.0 months", "$1,225 LTV (at $49/mo)", "Solid bootstrapped norm"),
+            ("6% Monthly Churn (Warning)", "16.7 months", "$817 LTV (at $49/mo)", "Fix onboarding fast"),
+            ("10% Monthly Churn (Leaky Bucket)", "10.0 months", "$490 LTV (at $49/mo)", "Hard to scale past $5K MRR"),
+        ],
+        "cols": ("Monthly Churn Rate", "Avg Customer Lifespan", "LTV at $49/mo ARPU", "Growth Impact"),
+        "takeaway": "LTV equals ARPU divided by monthly churn (adjusted for gross margin). Reducing churn by just 2 percentage points often delivers more profit than doubling top-of-funnel ad spend.",
+        "faq_q": "How do annual plans reduce SaaS churn?",
+        "faq_a": "Offering 2 months free on annual billing locks in 12 months of upfront cash flow and cuts voluntary monthly cancellation spikes in half."
+    },
+    {
+        "slug": "creator-1000-per-month-roadmap",
+        "cluster": "SaaS & Wealth",
+        "title": "How Many Views or Sales You Need to Make $1,000/Month as a Creator",
+        "desc": "Compare 4 realistic paths to your first $1,000/month online: AdSense, $15 Digital Toolkits, Affiliate Commissions, and Sponsorships.",
+        "tool_slug": "compound-income",
+        "tool_name": "Creator Wealth & Compound Calculator",
+        "cards": [("AdSense ($10 RPM)", "100K views/mo"), ("$15 Digital Product", "67 sales/mo"), ("$25 Affiliate CPA", "40 signups/mo")],
+        "rows": [
+            ("Display Ads Only ($10 RPM)", "100,000 monthly views", "Passive, slowest ramp", "Needs high SEO volume"),
+            ("Own $15 Digital Product (1% conv.)", "6,700 targeted visitors", "67 sales = $1,005 gross", "15x faster than AdSense"),
+            ("High-CPA Affiliate ($25/signup)", "4,000 targeted visitors", "40 conversions = $1,000", "Great for tool sites"),
+            ("Hybrid (Ads + Product + Affiliate)", "4,000–6,000 visitors", "$1,000+ combined", "Highest resilience"),
+        ],
+        "cols": ("Monetization Model", "Monthly Traffic Needed", "Unit Economics", "Verdict"),
+        "takeaway": "Combining free interactive calculators (for SEO trust) with a $15 Excel/PDF companion product lets a small niche site hit $1,000/month with 15x less traffic than AdSense alone.",
+        "faq_q": "Should I wait for AdSense approval before launching a digital product?",
+        "faq_a": "No. Platforms like Gumroad let you sell digital downloads from day one with zero minimum traffic requirement."
+    },
+    {
+        "slug": "digital-products-vs-adsense-math",
+        "cluster": "SaaS & Wealth",
+        "title": "$15 Digital Product vs Google AdSense: Revenue per 1,000 Visitors",
+        "desc": "Exact RPM math comparing display ads against selling a $15 spreadsheet or PDF guide on a niche utility website.",
+        "tool_slug": "compound-income",
+        "tool_name": "Creator Wealth & Compound Calculator",
+        "cards": [("AdSense Avg RPM", "$8-$18 / 1K"), ("$15 @ 0.5% Conv.", "$75 / 1K"), ("$15 @ 1.5% Conv.", "$225 / 1K")],
+        "rows": [
+            ("AdSense Only (Tech/Finance)", "$12.00 / 1K", "$36 / month", "Baseline passive floor"),
+            ("$15 Toolkit @ 0.5% Conversion", "$75.00 / 1K", "$225 / month", "6.2x AdSense RPM"),
+            ("$15 Toolkit @ 1.0% Conversion", "$150.00 / 1K", "$450 / month", "12.5x AdSense RPM"),
+            ("AdSense + $15 Toolkit Combined", "$87–$162 / 1K", "$261–$486 / mo", "Best total yield"),
+        ],
+        "cols": ("Revenue Stack", "Effective RPM (per 1K)", "At 3,000 Visits/Mo", "Comparison"),
+        "takeaway": "Even a conservative 0.5% buyer conversion rate on a $15 template yields $75 per 1,000 visitors—over 6x what display ads pay on the exact same traffic.",
+        "faq_q": "Do digital product banners hurt Google AdSense approval?",
+        "faq_a": "No—linking to your own original helpful toolkit or template is completely compliant with AdSense policies as long as your site provides substantial free value."
+    },
+    {
+        "slug": "solo-creator-tax-deduction-savings",
+        "cluster": "SaaS & Wealth",
+        "title": "How $5,000–$15,000 in Creator Write-Offs Lower Your Tax Bill (2026)",
+        "desc": "See how tracking gear, AI tools, home office, and contractor receipts saves US solo creators $1,500–$4,800 every tax year.",
+        "tool_slug": "freelance-rate",
+        "tool_name": "Freelance Hourly Rate Calculator",
+        "cards": [("$5K Write-Offs", "~$1.5K saved"), ("$10K Write-Offs", "~$3.0K saved"), ("$15K Write-Offs", "~$4.5K saved")],
+        "rows": [
+            ("$3,000 (Software, Domains, AI APIs)", "$900 – $1,000", "Zero-effort receipt log", "Most commonly missed"),
+            ("$6,000 (+ Camera, Mic, Laptop)", "$1,800 – $2,000", "Keep vendor invoices", "High first-year impact"),
+            ("$10,000 (+ Home Office & Internet)", "$3,000 – $3,300", "Document workspace sq ft", "Recurring annual savings"),
+            ("$15,000 (+ Editors & Contractors)", "$4,500 – $4,950", "Collect W-9 before $600+", "Major scaling deduction"),
+        ],
+        "cols": ("Annual Legitimate Deductions", "Est. Tax Saved (~30–33%)", "Documentation Rule", "Impact"),
+        "takeaway": "Every $1,000 of missed business receipts costs a US 1099 creator roughly $300 in unnecessary taxes. A 15-minute monthly expense log pays for itself 100x over.",
+        "faq_q": "Can I deduct expenses if I did not form an LLC yet?",
+        "faq_a": "Yes. In the US, sole proprietors report business income and ordinary, necessary business expenses on Schedule C without needing an LLC."
+    },
+]
+
+def build():
+    articles = json.loads(DATA_FILE.read_text(encoding="utf-8")) if DATA_FILE.exists() else []
+    for d in [DIST, DIST / "tools", DIST / "articles", DIST / "pins", DIST / "benchmarks"]:
+        d.mkdir(parents=True, exist_ok=True)
+
+    urls = [f"{SITE_URL}/", f"{SITE_URL}/guides.html", f"{SITE_URL}/about.html", f"{SITE_URL}/privacy.html", f"{SITE_URL}/terms.html", f"{SITE_URL}/disclaimer.html", f"{SITE_URL}/contact.html"]
+    rss_items = []
+    now_dt = datetime.datetime.now(datetime.timezone.utc)
+
+    tool_renderers = {
+        "youtube-money": youtube_tool_html(),
+        "ai-token-cost": ai_token_tool_html(),
+        "freelance-rate": freelance_tool_html(),
+        "saas-roi": saas_tool_html(),
+        "compound-income": compound_tool_html(),
+    }
+
+    for idx, t in enumerate(TOOLS):
+        path = f"/tools/{t['slug']}.html"
+        pin_url = f"{SITE_URL}/pins/{t['slug']}.png"
+        img_len = generate_pin_image(DIST / "pins" / f"{t['slug']}.png", f"AICreatorCalcs · {t['badge']}", t["title"], t["desc"], t["pin_cards"])
+        urls.append(f"{SITE_URL}{path}")
+        (DIST / f"tools/{t['slug']}.html").write_text(render_page(t["title"], t["desc"], tool_renderers[t["slug"]] + GUMROAD_CTA_HTML, path, og_image=pin_url), encoding="utf-8")
+        rss_items.append({"title": t["title"], "link": f"{SITE_URL}{path}", "pubDate": email.utils.format_datetime(now_dt - datetime.timedelta(hours=idx)), "desc": t["desc"], "img_url": pin_url, "img_len": img_len})
+
+    article_cards = []
+    for a in articles:
+        if not isinstance(a, dict):
+            continue
+        slug = str(a.get("id", "guide"))
+        title = str(a.get("title", "Creator Guide"))
+        excerpt = str(a.get("excerpt", ""))
+        intro = str(a.get("intro", ""))
+        date_str = str(a.get("date", datetime.date.today().isoformat()))
+        cat = str(a.get("category", "Guide"))
+        path = f"/articles/{slug}.html"
+        pin_url = f"{SITE_URL}/pins/{slug}.png"
+        img_len = generate_pin_image(
+            DIST / "pins" / f"{slug}.png",
+            f"AICreatorCalcs · {cat}",
+            title[:50],
+            excerpt[:90],
+            [("2026 Creator Benchmark", cat, f"Published {date_str}"), ("5 Free Pro Tools", "YouTube / AI / SaaS", "Run exact numbers in your browser"), ("Zero Login Needed", "AICreatorCalcs.com", "Save this guide for later")],
+        )
+        urls.append(f"{SITE_URL}{path}")
+        rss_items.insert(0, {"title": title, "link": f"{SITE_URL}{path}", "pubDate": email.utils.format_datetime(now_dt), "desc": excerpt, "img_url": pin_url, "img_len": img_len})
+
+        article_cards.append(f"""
+        <article class="rounded-2xl bg-slate-900 border border-slate-800 hover:border-sky-400/50 p-5 flex flex-col justify-between transition-all">
+          <div>
+            <div class="flex items-center justify-between text-[11px] mb-2">
+              <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 font-bold">{html.escape(cat)}</span>
+              <span class="text-slate-500">{html.escape(date_str)}</span>
+            </div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white mb-2"><a href="{path}" class="hover:text-sky-400">{html.escape(title)}</a></h2>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">{html.escape(excerpt)}</p>
+          </div>
+          <a href="{path}" class="mt-4 text-xs font-extrabold text-sky-400 hover:underline">Read Full Breakdown →</a>
+        </article>""")
+
+        sec_parts = []
+        for s in a.get("sections", []):
+            if isinstance(s, dict):
+                h, b = str(s.get("heading") or s.get("title") or ""), str(s.get("body") or s.get("content") or "")
+            elif isinstance(s, (list, tuple)) and len(s) >= 2:
+                h, b = str(s[0]), str(s[1])
+            else:
+                h, b = "", str(s)
+            if h:
+                sec_parts.append(f'<h2 class="text-lg sm:text-xl font-extrabold text-sky-400 mt-6 mb-2">{html.escape(h)}</h2>')
+            if b:
+                sec_parts.append(f'<p class="text-sm sm:text-base text-slate-300 leading-relaxed">{html.escape(b)}</p>')
+
+        faq_parts = []
+        for f in a.get("faqs", []):
+            if isinstance(f, dict):
+                q, ans = str(f.get("q") or f.get("question") or ""), str(f.get("a") or f.get("answer") or "")
+            elif isinstance(f, (list, tuple)) and len(f) >= 2:
+                q, ans = str(f[0]), str(f[1])
+            else:
+                continue
+            if q and ans:
+                faq_parts.append(f'<div class="p-4 rounded-xl bg-slate-900 border border-slate-800"><div class="font-bold text-white text-sm mb-1">{html.escape(q)}</div><div class="text-xs sm:text-sm text-slate-300">{html.escape(ans)}</div></div>')
+
+        schema = {"@context": "https://schema.org", "@type": "Article", "headline": title, "datePublished": date_str, "author": {"@type": "Organization", "name": "AICreatorCalcs"}}
+        art_body = f"""
+        <article class="max-w-3xl mx-auto">
+          <div class="text-xs text-sky-400 font-bold mb-2">{html.escape(cat)} · {html.escape(date_str)}</div>
+          <h1 class="text-2xl sm:text-4xl font-black text-white leading-tight mb-4">{html.escape(title)}</h1>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed mb-5">{html.escape(intro)}</p>
+          {"".join(sec_parts)}
+          <h3 class="text-lg font-extrabold text-white mt-8 mb-3">Frequently Asked Questions</h3>
+          <div class="space-y-3">{"".join(faq_parts)}</div>
+        </article>"""
+        (DIST / f"articles/{slug}.html").write_text(render_page(title, excerpt, art_body + GUMROAD_CTA_HTML, path, schema, og_image=pin_url), encoding="utf-8")
+
+
+    benchmark_cards = []
+    for idx_b, b in enumerate(BENCHMARK_PAGES):
+        b_path = f"/benchmarks/{b['slug']}.html"
+        urls.append(f"{SITE_URL}{b_path}")
+        b_pin_url = None
+        if idx_b < 8:
+            b_pin_file = DIST / "pins" / f"bench-{b['slug']}.png"
+            b_img_len = generate_pin_image(b_pin_file, f"2026 {b['cluster'].upper()}", b["title"], b["desc"][:110], [(lbl, val, b["cluster"]) for lbl, val in b["cards"]])
+            b_pin_url = f"{SITE_URL}/pins/bench-{b['slug']}.png"
+            rss_items.append({
+                "title": b["title"],
+                "link": f"{SITE_URL}{b_path}",
+                "pubDate": email.utils.format_datetime(now_dt - datetime.timedelta(hours=idx_b + 6)),
+                "desc": b["desc"],
+                "img_url": b_pin_url,
+                "img_len": b_img_len,
+            })
+
+        kpi_html = "".join(
+            f'<div class="rounded-xl bg-slate-900 border border-slate-800 p-4"><div class="text-xs text-slate-400 font-bold mb-1">{html.escape(lbl)}</div><div class="text-lg sm:text-xl font-black text-emerald-400">{html.escape(val)}</div></div>'
+            for lbl, val in b["cards"]
+        )
+        rows_html = "".join(
+            f'<tr class="border-b border-slate-800"><td class="py-3 px-4 font-semibold text-white">{html.escape(r[0])}</td><td class="py-3 px-4 text-sky-300 font-bold">{html.escape(r[1])}</td><td class="py-3 px-4 text-emerald-400 font-bold">{html.escape(r[2])}</td><td class="py-3 px-4 text-slate-400">{html.escape(r[3])}</td></tr>'
+            for r in b["rows"]
+        )
+        related_links = "".join(
+            f'<a href="/benchmarks/{ob["slug"]}.html" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-sky-400 text-xs text-slate-300 hover:text-white transition-all">{html.escape(ob["title"])}</a>'
+            for ob in BENCHMARK_PAGES if ob["slug"] != b["slug"] and ob["cluster"] == b["cluster"]
+        )
+        b_schema = {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [{"@type": "Question", "name": b["faq_q"], "acceptedAnswer": {"@type": "Answer", "text": b["faq_a"]}}]
+        }
+        b_body = f"""
+        <article class="max-w-4xl mx-auto">
+          <div class="text-xs font-extrabold text-sky-400 uppercase tracking-wider mb-2">{html.escape(b['cluster'])} · 2026 Benchmark</div>
+          <h1 class="text-2xl sm:text-4xl font-black text-white leading-tight mb-3">{html.escape(b['title'])}</h1>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed mb-6">{html.escape(b['desc'])}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">{kpi_html}</div>
+          <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/60 mb-8">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-900 text-slate-300 uppercase text-[11px]">
+                <tr><th class="py-3 px-4">{html.escape(b['cols'][0])}</th><th class="py-3 px-4">{html.escape(b['cols'][1])}</th><th class="py-3 px-4">{html.escape(b['cols'][2])}</th><th class="py-3 px-4">{html.escape(b['cols'][3])}</th></tr>
+              </thead>
+              <tbody>{rows_html}</tbody>
+            </table>
+          </div>
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 sm:p-6 mb-8">
+            <h2 class="text-lg font-extrabold text-white mb-2">Key Takeaway &amp; Next Step</h2>
+            <p class="text-sm text-slate-300 leading-relaxed mb-4">{html.escape(b['takeaway'])}</p>
+            <a href="/tools/{b['tool_slug']}.html" class="inline-flex items-center px-5 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-sm transition-all">Run Your Own Numbers in the {html.escape(b['tool_name'])} →</a>
+          </div>
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 mb-8">
+            <h3 class="text-base font-extrabold text-white mb-2">{html.escape(b['faq_q'])}</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">{html.escape(b['faq_a'])}</p>
+          </div>
+          {GUMROAD_CTA_HTML}
+          <div class="mt-8">
+            <h3 class="text-sm font-extrabold text-slate-400 uppercase tracking-wider mb-3">Related {html.escape(b['cluster'])} Benchmarks</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">{related_links}</div>
+          </div>
+        </article>"""
+        (DIST / f"benchmarks/{b['slug']}.html").write_text(render_page(b["title"], b["desc"], b_body, b_path, b_schema, og_image=b_pin_url), encoding="utf-8")
+        benchmark_cards.append(f"""
+          <a href="{b_path}" class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-4 transition-all block">
+            <div class="text-[11px] font-bold text-emerald-400 mb-1">{html.escape(b['cluster'])}</div>
+            <div class="text-sm font-bold text-white leading-snug">{html.escape(b['title'])}</div>
+          </a>""")
+
+    tool_cards = "".join(f"""
+      <a href="/tools/{t['slug']}.html" class="group rounded-2xl bg-slate-900 border border-slate-800 hover:border-sky-400/60 p-5 flex flex-col justify-between transition-all">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded bg-sky-500/15 text-sky-400 text-[11px] font-bold mb-2.5">{t['badge']}</span>
+          <h2 class="text-base sm:text-lg font-extrabold text-white group-hover:text-sky-400 mb-2">{t['title']}</h2>
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">{t['desc']}</p>
+        </div>
+        <span class="mt-4 text-xs font-extrabold text-emerald-400">Open Calculator →</span>
+      </a>""" for t in TOOLS)
+
+    home_body = f"""
+    <section class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 border border-slate-800 p-6 sm:p-10 mb-8">
+      <div class="inline-block px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-bold mb-3">100% Free · Instant Client-Side Calculators</div>
+      <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight mb-3">Smart Calculators for <span class="accent-grad">AI Builders &amp; Creators</span></h1>
+      <p class="text-sm sm:text-base text-slate-300 max-w-2xl">Estimate YouTube RPM income, compare 2026 AI API token costs, price your freelance services, and model SaaS growth in seconds.</p>
+    </section>
+    <section class="mb-10"><h2 class="text-xl sm:text-2xl font-black text-white mb-5">Interactive Calculators</h2><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">{tool_cards}</div></section>
+    {GUMROAD_CTA_HTML}
+    <section class="mb-10"><div class="flex items-center justify-between mb-5"><h2 class="text-xl sm:text-2xl font-black text-white">Latest Monetization &amp; AI Cost Guides</h2><a href="/guides.html" class="text-xs font-bold text-sky-400 hover:underline">View All →</a></div><div class="grid grid-cols-1 md:grid-cols-2 gap-5">{"".join(article_cards[:4])}</div></section>
+    <section><h2 class="text-xl sm:text-2xl font-black text-white mb-4">2026 Creator, AI &amp; 1099 Tax Benchmarks (20 Guides)</h2><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">{"".join(benchmark_cards)}</div></section>"""
+
+    (DIST / "index.html").write_text(render_page("Free AI, Creator & Freelance Calculators", "Interactive calculators for YouTube RPM, AI API token costs, freelance pricing, and SaaS unit economics.", home_body, "/"), encoding="utf-8")
+    (DIST / "guides.html").write_text(render_page("Creator & AI Monetization Guides", "Actionable data-driven guides for creators, freelancers, and AI builders.", f'<h1 class="text-3xl font-black text-white mb-6">All Guides</h1><div class="grid grid-cols-1 md:grid-cols-2 gap-5">{"".join(article_cards)}</div>', "/guides.html"), encoding="utf-8")
+
+    legal = {
+        "about.html": ("About AICreatorCalcs", "<h1 class='text-2xl font-black mb-4'>About AICreatorCalcs</h1><p class='text-slate-300'>AICreatorCalcs provides free, transparent calculators and benchmarks for digital creators, freelancers, and AI developers worldwide.</p>"),
+        "privacy.html": ("Privacy Policy", "<h1 class='text-2xl font-black mb-4'>Privacy Policy</h1><p class='text-slate-300'>All calculator inputs run locally in your browser. We use cookies and Google AdSense to fund free tools. You can manage personalized ads via Google Ad Settings.</p>"),
+        "terms.html": ("Terms of Service", "<h1 class='text-2xl font-black mb-4'>Terms of Service</h1><p class='text-slate-300'>All calculator outputs are estimates for educational and planning purposes, not financial or tax advice.</p>"),
+        "disclaimer.html": ("Affiliate Disclosure", "<h1 class='text-2xl font-black mb-4'>Affiliate Disclosure</h1><p class='text-slate-300'>Some links on AICreatorCalcs may be affiliate links to software or creator tools. We may earn a commission at no extra cost to you.</p>"),
+        "contact.html": ("Contact Us", "<h1 class='text-2xl font-black mb-4'>Contact Us</h1><p class='text-slate-300'>Questions or tool requests? Email <strong>contact@aicreatorcalcs.com</strong>.</p>"),
+    }
+    for fname, (lt, lb) in legal.items():
+        (DIST / fname).write_text(render_page(lt, lt, f"<div class='max-w-3xl mx-auto'>{lb}</div>", f"/{fname}"), encoding="utf-8")
+
+    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
+    (DIST / "ads.txt").write_text("# Paste your Google AdSense pub-XXXXXXXXXXXXXXXX line here once approved\n", encoding="utf-8")
+    (DIST / "rss.xml").write_text(build_rss(rss_items), encoding="utf-8")
+    sitemap_items = "\n".join(f"  <url><loc>{u}</loc></url>" for u in sorted(set(urls)))
+    (DIST / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sitemap_items}\n</urlset>\n', encoding="utf-8")
+    print(f"Built 5 calculators + {len(BENCHMARK_PAGES)} benchmarks + {len(articles)} guides + {len(rss_items)} Pin PNGs + rss.xml into dist/")
+
+
+if __name__ == "__main__":
+    build()
