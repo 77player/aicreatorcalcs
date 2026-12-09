@@ -1,3 +1,3 @@
-### 新文章：YouTube Shorts vs Long-Form Video Revenue: Exact Views Needed to Make $1,000/Month
+### 新文章：Building Zero-Server Automated Websites on GitHub Actions and Cloudflare: Real Cost Breakdown
 
-本文深度对比了YouTube短视频（Shorts）与长视频的广告变现能力与千次播放收益（RPM）。通过具体数学公式计算得出，在每千次播放收益（RPM）为5美元的长视频赛道，达成月入1,000美元仅需20万次播放；而在RPM为0.06美元的短视频赛道，则需要超过1600万次播放。文章为创作者提供了实用的流量转化策略与规避误区指南。
+本文为AI开发者和中美自由职业者深度解析如何利用GitHub Actions与Cloudflare构建零服务器的自动化网站。文章提供了详细的免费额度分析、百万级流量的真实成本测算案例（总成本控制在$0-$27之间），以及规避无限构建循环等核心优化公式与避坑指南。
