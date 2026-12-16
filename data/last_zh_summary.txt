@@ -1,3 +1,3 @@
-### 新文章：The 2026 Creator's Guide to AI Cost Optimization, RPM Benchmarks, and Stack Pricing
+### 新文章：Quarterly Estimated Taxes for 1099 Creators & YouTubers: Exact Safe-Harbor Formula
 
-本文针对2026年美英地区创作者与AI开发者，深入解析了最新的平台RPM基准、AI技术栈成本优化策略及真实的财务审计案例。通过详细的公式与步骤，帮助创作者精简API开支、监控单件内容投入产出比，从而在广告分成波动的市场中保护并提升净利润。
+本文面向美国自由职业者与油管创作者，深度解析2026年季度预缴税（Quarterly Estimated Taxes）的IRS避风港（Safe-Harbor）计算法则。通过详实的公式推导、真实案例拆解以及合规避坑指南，帮助创作者精准规划现金流，规避罚款。
