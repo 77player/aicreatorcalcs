@@ -1,5 +1,42 @@
 [
   {
+    "id": "llc-vs-s-corp-profit-threshold-creator-taxes",
+    "category": "Creator Finance",
+    "date": "2026-12-19",
+    "title": "LLC vs S-Corp for Solo Creators: The Exact Profit Threshold Where S-Corp Saves Tax",
+    "excerpt": "Discover the exact profit tipping point where electing S-Corporation status saves US-based digital creators thousands in self-employment taxes. This practical guide breaks down reasonable salary requirements, IRS compliance traps, and net income math for 2026.",
+    "intro": "As digital creators, solo software developers, and independent consultants scale past five figures in monthly revenue, the default single-member LLC tax structure stops making financial sense. While a standard LLC offers liability protection, it subjects 100% of your net business profits to the 15.3% self-employment tax (Social Security up to the wage base cap, plus Medicare), alongside federal and state income taxes. Enter the S-Corporation election. By treating yourself as both an employee and a shareholder, you can split your income into a 'reasonable salary' subject to payroll taxes and a 'distribution' exempt from FICA taxes. However, S-Corps introduce payroll processing overhead, state-level compliance fees, and strict IRS scrutiny over what constitutes a fair salary. In this comprehensive guide, we calculate the exact profit threshold where the tax savings of an S-Corp outweigh its administrative costs for US-based solo creators.",
+    "sections": [
+      {
+        "heading": "The 2026 Self-Employment Tax Trap and the Math Behind the S-Corp Pivot",
+        "body": "To understand when an S-Corporation becomes profitable, you must first examine how a standard single-member LLC (disregarded entity) is taxed. If your creator business—whether from YouTube AdSense, brand sponsorships, digital product sales, or AI API application fees—generates $120,000 in net profit after allowable business expenses, every single dollar is hit with the 15.3% self-employment tax (up to the Social Security contribution and unlimited Medicare), plus your ordinary income tax bracket. When you elect S-Corp status via IRS Form 2553, you divide your $120,000 net income into two buckets: a W-2 salary and owner distributions. If you pay yourself a reasonable market salary of $65,000 for your content creation or development labor, only that $65,000 is subject to the 15.3% FICA payroll taxes. The remaining $55,000 is taken as a distribution, which completely bypasses self-employment tax while still counting toward your federal income tax bracket. Accounting for corporate payroll software fees (approximately $500 annually) and state-level franchise taxes or annual report fees, the net savings at this income level often exceed $3,500 to $4,500 per year. However, if your net profit is only $40,000, the compliance overhead of running formal payroll will actually cost you more than staying a standard LLC."
+      },
+      {
+        "heading": "Calculating Your Exact Profit Threshold: The $60,000 to $80,000 Rule",
+        "body": "Most specialized CPAs and tax attorneys specializing in creator economies agree that the absolute profit threshold where S-Corp election starts yielding net-positive savings is between $60,000 and $80,000 in annual net profit. Let us run a concrete comparative model for a solo YouTube creator earning $100,000 net profit. Under a standard LLC, your self-employment tax is roughly 15.3% on 92.35% of your net earnings, totaling about $14,130. Under an S-Corp structure, suppose your reasonable salary for video editing, scripting, and channel management is established at $55,000. Your employer and employee FICA payroll taxes on that $55,000 total roughly $8,415. Even after subtracting $600 for annual payroll processing, $300 for state annual reports, and an extra $1,000 for a CPA to file Form 1120-S, your total tax and administrative outlay is significantly lower than the standard LLC self-employment burden. The net delta puts real cash back into your business checking account. The golden rule is simple: never elect S-Corp status based on gross revenue. Always base your calculations strictly on net profit after equipment depreciation, software subscriptions, virtual assistant costs, and hosting bills are fully deducted."
+      },
+      {
+        "heading": "Avoiding IRS Red Flags: Reasonable Salary Guidelines and Compliance Pitfalls",
+        "body": "The single biggest mistake solo creators make when switching to an S-Corp is attempting to game the system by paying themselves a nominal W-2 salary of $15,000 while taking $150,000 in distributions. The IRS heavily scrutinizes S-Corp owner-employees whose compensation does not match market rates for similar work. If you are a full-time senior software engineer running a micro-SaaS or a full-time creator producing high-production-value video assets, a reasonable salary must reflect what an unrelated third party would charge to perform those exact duties. To stay audit-safe, benchmark your salary against Bureau of Labor Statistics (BLS) data for your specific role and geographic region, or purchase an independent salary-determination study. Furthermore, ensure you are running formal payroll through verified platforms (like Gusto, QuickBooks Payroll, or OnPay), filing quarterly payroll returns (Form 941), and issuing a Form W-2 by January 31st. Failing to maintain corporate formalities—such as keeping a separate business bank account, failing to sign annual meeting minutes, or paying personal expenses out of the corporate account—can pierce the corporate veil, destroying both your liability protection and your S-Corp tax status."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "At what exact net profit amount should a solo creator switch to an S-Corp?",
+        "a": "Most tax professionals recommend evaluating an S-Corp election once your net annual profit consistently exceeds $65,000 to $80,000. Below this threshold, the administrative overhead of payroll services, corporate tax filings, and compliance costs usually cancel out the self-employment tax savings."
+      },
+      {
+        "q": "What is a 'reasonable salary' for a solo digital creator or YouTuber?",
+        "a": "A reasonable salary is the amount your business would have to pay an independent third party to perform your exact duties (e.g., video editing, community management, content strategy, or coding). It must align with market rates for your specific role and experience level, rather than being an arbitrary low figure."
+      },
+      {
+        "q": "Does an S-Corp eliminate all self-employment taxes for creators?",
+        "a": "No. An S-Corp eliminates self-employment tax only on the portion of income taken as owner distributions. You still pay standard FICA payroll taxes (Social Security and Medicare) through your W-2 salary portion."
+      }
+    ],
+    "zh_summary": "本文为美国独立创作者、自由职业者及AI开发者提供了一份深度的“有限责任公司(LLC)与S型公司(S-Corp)”税务对比指南。文章详细测算了当净利润突破6万至8万美元的临界点时，如何通过S-Corp的‘合理薪资加分红’结构节省自雇税，并给出了规避美国国税局(IRS)稽查的合规薪资设定标准与避坑指南。"
+  },
+  {
     "id": "batch-api-vs-real-time-inference-pricing-2026",
     "category": "AI API Costs",
     "date": "2026-12-18",
