@@ -1,0 +1,20 @@
+{
+  "name": "aicreatorcalcs",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-01-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "routes": [
+    {
+      "pattern": "aicreatorcalcs.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.aicreatorcalcs.com",
+      "custom_domain": true
+    }
+  ]
+}

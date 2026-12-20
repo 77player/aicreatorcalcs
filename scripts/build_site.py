@@ -147,7 +147,13 @@ export default {
 """.replace("__CANONICAL_HOST__", CANONICAL_HOST).replace(
         "__LEGACY_REDIRECTS__", json.dumps(LEGACY_REDIRECTS)
     )
-    (DIST / "_worker.js").write_text(worker, encoding="utf-8")
+    worker_dir = DIST.parent / "src"
+    worker_dir.mkdir(exist_ok=True)
+    (worker_dir / "worker.js").write_text(worker, encoding="utf-8")
+    (DIST / ".assetsignore").write_text("_worker.js\n", encoding="utf-8")
+    stale_worker = DIST / "_worker.js"
+    if stale_worker.exists():
+        stale_worker.unlink()
 
 
 TOOLS = [
