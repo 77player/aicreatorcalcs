@@ -1,5 +1,42 @@
 [
   {
+    "id": "gumroad-vs-lemon-squeezy-vs-stripe-fees-net-profit-math",
+    "category": "Digital Products",
+    "date": "2026-12-20",
+    "title": "Gumroad vs Lemon Squeezy vs Stripe Fees: Net Profit Math on $15 to $49 Templates",
+    "excerpt": "Compare the true checkout and merchant-of-record fees for Gumroad, Lemon Squeezy, and Stripe on standard $15 to $49 digital templates. Calculate your exact net take-home profit per sale.",
+    "intro": "When selling digital templates, Notion dashboards, or code boilerplate packages priced between $15 and $49, platform take rates dictate your real profit margins. Creators often default to popular Merchant of Record (MoR) platforms like Gumroad or Lemon Squeezy for their effortless global tax compliance and VAT handling, or they build custom storefronts directly on Stripe. However, flat percentage models versus transaction fees create dramatic differences in net take-home pay at lower Average Order Values (AOV). A minor difference in processing fees can compound into thousands of dollars lost annually once you scale past a few hundred monthly sales. This guide breaks down the exact fee structures of Gumroad, Lemon Squeezy, and Stripe in 2026, mapping out precise net profit math on mid-ticket digital templates so you can optimize your checkout stack and protect your bottom line.",
+    "sections": [
+      {
+        "heading": "The 2026 Fee Structures: Gumroad vs. Lemon Squeezy vs. Stripe Direct",
+        "body": "Understanding how each platform charges is the first step to calculating accurate net profits. Gumroad operates on a flat 10% flat fee structure on all sales, which simplifies budgeting but takes a steep cut regardless of payment method or volume. Lemon Squeezy charges 5% plus 50 cents per transaction (5% + $0.50), which functions as an MoR handling global sales tax, VAT, and chargebacks. Stripe operates primarily as a payment gateway rather than an MoR, typically charging US domestic cards 2.9% plus 30 cents (2.9% + $0.30), plus additional international card or cross-border fees if your audience spans the UK and Europe. Crucially, if you use Stripe directly, you must handle your own sales tax collection and digital compliance via tools like Quaderno or TaxJar, which adds a fixed monthly subscription cost. At a $15 template price point, a flat 10% fee on Gumroad costs you $1.50. On Lemon Squeezy, 5% plus $0.50 totals $1.25. On Stripe, 2.9% plus $0.30 totals $0.74, but excludes software costs for tax compliance. These variances shift dramatically as template prices increase toward $49."
+      },
+      {
+        "heading": "Worked Example: Net Profit Math on a $29 Notion Template",
+        "body": "Let us examine a practical scenario: you sell a specialized $29 AI prompting workbook or Notion system to an international audience. On Gumroad, the 10% flat fee deducts $2.90, leaving you with a net profit of $26.10 per sale. Gumroad also absorbs credit card processing and handles global VAT seamlessly. On Lemon Squeezy, the fee calculation is 5% of $29 ($1.45) plus the fixed $0.50, totaling $1.95 in fees. Your net take-home profit rises to $27.05, yielding an extra $0.95 per transaction compared to Gumroad. On Stripe, the baseline processing fee of 2.9% ($0.84) plus $0.30 equals $1.14 in direct costs, netting you $27.86. However, if 40% of your buyers are from the UK or EU, Stripe adds a 1.5% international card fee plus currency conversion overhead, pushing Stripe fees closer to $1.58. Furthermore, if you factor in a $29/month subscription for sales tax compliance software apportioned across 100 monthly sales (adding $0.29 per transaction), your true Stripe net profit drops to around $25.99. Thus, for a $29 product with a global audience, Lemon Squeezy often provides the highest true net margin without the administrative headache of self-managed tax compliance."
+      },
+      {
+        "heading": "Strategic Optimization: Choosing Your Platform Based on AOV and Geography",
+        "body": "To maximize your net profit when selling digital templates, align your platform choice with your Average Order Value (AOV) and customer geography. Fixed transaction fees like Lemon Squeezy's $0.50 hurt lower-priced products more severely. For example, on a micro-product priced at $10, Lemon Squeezy's $0.50 fee represents a 5% fixed hit plus the 5% variable fee, totaling 10%—the exact same as Gumroad. Below $15, Gumroad or Stripe often match or beat Lemon Squeezy's percentage math. Conversely, as your template pricing approaches $49 and above, Lemon Squeezy's 5% + $0.50 structure becomes vastly superior to Gumroad's flat 10%, saving you $2.40 per transaction on a $49 sale. If your traffic is 90% US-based, Stripe direct integration paired with a lightweight checkout form can maximize margins, provided you manage state-level economic nexus thresholds. Always audit your quarterly customer location data: if international buyers exceed 30%, utilizing an MoR like Lemon Squeezy protects you from unexpected foreign transaction penalties and compliance liabilities."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Which platform is best for selling templates under $15?",
+        "a": "For items under $15, Gumroad's flat 10% or Stripe's percentage fee structure often yields higher net profit than platforms with fixed transaction fees like Lemon Squeezy's $0.50 charge."
+      },
+      {
+        "q": "Do Gumroad and Lemon Squeezy handle EU VAT and US sales tax automatically?",
+        "a": "Yes. Both Gumroad and Lemon Squeezy act as Merchants of Record (MoR), meaning they legally act as the reseller, collecting and remitting all global sales taxes and VAT on your behalf."
+      },
+      {
+        "q": "Is Stripe cheaper than Lemon Squeezy for digital products?",
+        "a": "Stripe's base fee (2.9% + $0.30) looks cheaper than Lemon Squeezy's (5% + $0.50), but Stripe does not handle global sales tax compliance. Once you add tax software subscriptions and international card fees, Lemon Squeezy is often more cost-effective for global creators."
+      }
+    ],
+    "zh_summary": "本文深度对比了Gumroad、Lemon Squeezy和Stripe在15至49美元数字模板销售中的实际手续费与净利润。通过详细的数学公式与真实案例算账，帮助自由职业者和创造者根据客单价和全球买家地理分布选择最具成本效益的结账平台，最大化提现收益并规避税务合规风险。"
+  },
+  {
     "id": "llc-vs-s-corp-profit-threshold-creator-taxes",
     "category": "Creator Finance",
     "date": "2026-12-19",
