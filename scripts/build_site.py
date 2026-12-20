@@ -93,6 +93,103 @@ def normalize_html_links(markup):
     return pattern.sub(repl, markup)
 
 
+# --- A5 E-E-A-T minimal set (2026-12-20): editorial byline, dates, sources ---
+EDITORIAL_TEAM = "AICreatorCalcs Editorial Team"
+PAGE_UPDATED = "2026-12-20"  # date byline/source/methodology links were added
+# Official/vendor source pages, each verified reachable (HTTP 200) on 2026-12-20.
+SOURCE_LINKS = {
+    "AI API Costs": [
+        ("OpenAI API pricing", "https://openai.com/api/pricing/"),
+        ("Anthropic pricing", "https://www.anthropic.com/pricing"),
+        ("Google Gemini API pricing", "https://ai.google.dev/gemini-api/docs/pricing"),
+    ],
+    "YouTube Monetization": [
+        ("YouTube Partner Program overview (YouTube Help)", "https://support.google.com/youtube/answer/72851"),
+        ("How AdSense payments work (Google AdSense Help)", "https://support.google.com/adsense/answer/180195"),
+    ],
+    "Sponsorship Pricing": [
+        ("YouTube Partner Program overview (YouTube Help)", "https://support.google.com/youtube/answer/72851"),
+    ],
+    "Creator Taxes": [
+        ("IRS: Estimated taxes", "https://www.irs.gov/businesses/small-businesses-self-employed/estimated-taxes"),
+        ("IRS: Self-Employed Individuals Tax Center", "https://www.irs.gov/businesses/small-businesses-self-employed/self-employed-individuals-tax-center"),
+    ],
+    "Creator Finance": [
+        ("IRS: Self-Employed Individuals Tax Center", "https://www.irs.gov/businesses/small-businesses-self-employed/self-employed-individuals-tax-center"),
+        ("YouTube Partner Program overview (YouTube Help)", "https://support.google.com/youtube/answer/72851"),
+    ],
+    "Digital Products": [
+        ("Lemon Squeezy pricing", "https://www.lemonsqueezy.com/pricing"),
+        ("Stripe pricing", "https://stripe.com/pricing"),
+    ],
+    "Freelance Pricing": [
+        ("IRS: Self-Employed Individuals Tax Center", "https://www.irs.gov/businesses/small-businesses-self-employed/self-employed-individuals-tax-center"),
+    ],
+    "AI Builders": [
+        ("Cloudflare Workers pricing", "https://developers.cloudflare.com/workers/platform/pricing/"),
+        ("GitHub Actions billing", "https://docs.github.com/en/billing/managing-billing-for-github-actions/about-billing-for-github-actions"),
+    ],
+    # SaaS Economics / Creator Wealth: no single official source fits; none forced.
+}
+SLUG_SOURCES = {
+    "llc-vs-s-corp-profit-threshold-creator-taxes": [
+        ("IRS: S corporations", "https://www.irs.gov/businesses/small-businesses-self-employed/s-corporations"),
+        ("IRS: Self-Employed Individuals Tax Center", "https://www.irs.gov/businesses/small-businesses-self-employed/self-employed-individuals-tax-center"),
+    ],
+}
+BENCHMARK_SOURCES = {
+    "AI API Costs": SOURCE_LINKS["AI API Costs"],
+    "YouTube RPM": SOURCE_LINKS["YouTube Monetization"],
+    "Freelance Pricing": SOURCE_LINKS["Freelance Pricing"],
+}
+
+def byline_html(date_str):
+    return (
+        '<p class="text-xs sm:text-sm text-slate-400 mb-5">By '
+        f'<span class="font-bold text-slate-200">{EDITORIAL_TEAM}</span> · '
+        f'Published <time datetime="{html.escape(date_str)}">{html.escape(date_str)}</time> · '
+        f'Page updated <time datetime="{PAGE_UPDATED}">{PAGE_UPDATED}</time> · '
+        '<a href="/methodology.html" class="text-sky-400 hover:underline">How we prepare these numbers</a></p>'
+    )
+
+def sources_html(links):
+    if not links:
+        return ('<section class="mt-10 rounded-2xl bg-slate-900 border border-slate-800 p-5">'
+                '<h2 class="text-base font-extrabold text-white mb-2">Sources &amp; method</h2>'
+                '<p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Figures on this page are worked '
+                'examples modelled by the editorial team, not measurements from a single official dataset. '
+                'See our <a href="/methodology.html" class="text-sky-400 hover:underline">methodology</a> for '
+                'assumptions and limitations.</p></section>')
+    items = "".join(
+        f'<li><a href="{url}" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">{html.escape(name)}</a></li>'
+        for name, url in links)
+    return ('<section class="mt-10 rounded-2xl bg-slate-900 border border-slate-800 p-5">'
+            '<h2 class="text-base font-extrabold text-white mb-2">Sources &amp; method</h2>'
+            '<p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-2">Official and vendor pages '
+            'readers can use to check the inputs behind this guide (prices and rules change; confirm on the '
+            'source page before acting):</p>'
+            f'<ul class="list-disc ps-5 text-xs sm:text-sm space-y-1">{items}</ul>'
+            '<p class="text-xs sm:text-sm text-slate-300 leading-relaxed mt-2">How benchmarks are modelled: '
+            '<a href="/methodology.html" class="text-sky-400 hover:underline">methodology &amp; data sources</a>.</p></section>')
+
+def methodology_body():
+    src_items = "".join(
+        f'<li><a href="{url}" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">{html.escape(name)}</a></li>'
+        for links in SOURCE_LINKS.values() for name, url in links)
+    return f"""<h1 class='text-3xl sm:text-4xl font-black text-white mb-4'>Methodology &amp; Data Sources</h1>
+<p class='text-slate-300 leading-relaxed mb-4'>Prepared by the {EDITORIAL_TEAM}. Page updated {PAGE_UPDATED}. AICreatorCalcs is an editor-operated reference site: the byline on our guides names the editorial team rather than an individual author, and we do not claim first-hand earnings data we do not have.</p>
+<h2 class='text-xl font-extrabold text-white mt-8 mb-3'>Calculators</h2>
+<p class='text-slate-300 leading-relaxed mb-4'>The calculators run entirely in your browser. They apply the inputs you enter (views, RPM, token counts, rates, churn, and similar) to the arithmetic shown on each tool page; nothing is measured from your accounts. Change an input and the result changes with it, which is the point: the tools expose assumptions instead of presenting one supposedly universal figure.</p>
+<h2 class='text-xl font-extrabold text-white mt-8 mb-3'>Benchmarks and guides</h2>
+<p class='text-slate-300 leading-relaxed mb-4'>Benchmark figures are modelled worked examples built from publicly available platform and vendor information — published API price schedules, platform monetisation rules, payment-processor pricing, and tax guidance — combined with clearly labelled assumptions. They are estimates for planning, not audited statistics and not a promise of income. Where a guide has a directly relevant official source, that source is linked at the foot of the guide; where no single official dataset exists (for example SaaS unit-economics examples), we say so rather than attaching an unrelated citation.</p>
+<h2 class='text-xl font-extrabold text-white mt-8 mb-3'>Primary sources we check against</h2>
+<ul class='list-disc ps-5 text-slate-300 leading-relaxed mb-4 space-y-1'>{src_items}</ul>
+<h2 class='text-xl font-extrabold text-white mt-8 mb-3'>Dates, updates, and corrections</h2>
+<p class='text-slate-300 leading-relaxed mb-4'>Each guide shows its original publication date from our editorial records. A separate “page updated” date is shown when we materially revise a page or add sourcing and method information, as on {PAGE_UPDATED}. Vendor prices and platform rules change without notice, so confirm current figures on the linked source page before spending money. If you spot a stale price or an arithmetic error, send the page and the current source through the <a class='text-sky-400 hover:underline' href='/contact.html'>contact page</a> and we will correct it.</p>
+<h2 class='text-xl font-extrabold text-white mt-8 mb-3'>Limits</h2>
+<p class='text-slate-300 leading-relaxed mb-4'>Nothing here is financial, tax, or legal advice. Tax pages summarise general IRS guidance for orientation; your filing position depends on your own facts and jurisdiction.</p>"""
+
+
 def write_site_infrastructure():
     """Write canonical-host redirects and brand assets into the Pages output."""
     DIST.mkdir(parents=True, exist_ok=True)
@@ -436,6 +533,7 @@ def render_page(title, desc, body_html, canonical_path="/", schema_json=None, og
       <div class="flex flex-wrap items-center gap-4 font-semibold">
         <a href="/rss.xml" class="hover:text-sky-400">RSS Feed</a>
         <a href="/guides.html" class="hover:text-sky-400">Guides</a>
+        <a href="/methodology.html" class="hover:text-white">Methodology</a>
         <a href="/about.html" class="hover:text-white">About</a>
         <a href="/privacy.html" class="hover:text-white">Privacy Policy</a>
         <a href="/terms.html" class="hover:text-white">Terms</a>
@@ -1059,7 +1157,7 @@ def build():
     for d in [DIST, DIST / "tools", DIST / "articles", DIST / "pins", DIST / "benchmarks"]:
         d.mkdir(parents=True, exist_ok=True)
 
-    urls = [f"{SITE_URL}/", f"{SITE_URL}/guides.html", f"{SITE_URL}/about.html", f"{SITE_URL}/privacy.html", f"{SITE_URL}/terms.html", f"{SITE_URL}/disclaimer.html", f"{SITE_URL}/contact.html"]
+    urls = [f"{SITE_URL}/", f"{SITE_URL}/guides.html", f"{SITE_URL}/methodology.html", f"{SITE_URL}/about.html", f"{SITE_URL}/privacy.html", f"{SITE_URL}/terms.html", f"{SITE_URL}/disclaimer.html", f"{SITE_URL}/contact.html"]
     rss_items = []
     now_dt = datetime.datetime.now(datetime.timezone.utc)
 
@@ -1138,15 +1236,17 @@ def build():
             if q and ans:
                 faq_parts.append(f'<div class="p-4 rounded-xl bg-slate-900 border border-slate-800"><div class="font-bold text-white text-sm mb-1">{html.escape(q)}</div><div class="text-xs sm:text-sm text-slate-300">{html.escape(ans)}</div></div>')
 
-        schema = {"@context": "https://schema.org", "@type": "Article", "headline": title, "datePublished": date_str, "author": {"@type": "Organization", "name": "AICreatorCalcs"}}
+        schema = {"@context": "https://schema.org", "@type": "Article", "headline": title, "datePublished": date_str, "dateModified": PAGE_UPDATED, "author": {"@type": "Organization", "name": EDITORIAL_TEAM}, "publisher": {"@type": "Organization", "name": "AICreatorCalcs"}}
         art_body = f"""
         <article class="max-w-3xl mx-auto">
           <div class="text-xs text-sky-400 font-bold mb-2">{html.escape(cat)} · {html.escape(date_str)}</div>
           <h1 class="text-2xl sm:text-4xl font-black text-white leading-tight mb-4">{html.escape(title)}</h1>
+          {byline_html(date_str)}
           <p class="text-sm sm:text-base text-slate-300 leading-relaxed mb-5">{html.escape(intro)}</p>
           {"".join(sec_parts)}
           <h3 class="text-lg font-extrabold text-white mt-8 mb-3">Frequently Asked Questions</h3>
           <div class="space-y-3">{"".join(faq_parts)}</div>
+          {sources_html(SLUG_SOURCES.get(slug, SOURCE_LINKS.get(cat, [])))}
         </article>"""
         (DIST / f"articles/{slug}.html").write_text(render_page(title, excerpt, art_body + GUMROAD_CTA_HTML, path, schema, og_image=pin_url), encoding="utf-8")
 
@@ -1210,6 +1310,8 @@ def build():
             <p class="text-sm text-slate-300 leading-relaxed">{html.escape(b['faq_a'])}</p>
           </div>
           {GUMROAD_CTA_HTML}
+          <p class="text-xs sm:text-sm text-slate-400 mt-6">Prepared by the {EDITORIAL_TEAM} · Page updated {PAGE_UPDATED} · Modelled estimates, not measured earnings.</p>
+          {sources_html(BENCHMARK_SOURCES.get(b['cluster'], []))}
           <div class="mt-8">
             <h3 class="text-sm font-extrabold text-slate-400 uppercase tracking-wider mb-3">Related {html.escape(b['cluster'])} Benchmarks</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">{related_links}</div>
@@ -1247,6 +1349,7 @@ def build():
     (DIST / "guides.html").write_text(render_page("Creator & AI Monetization Guides", "Actionable data-driven guides for creators, freelancers, and AI builders.", f'<h1 class="text-3xl font-black text-white mb-6">All Guides</h1><div class="grid grid-cols-1 md:grid-cols-2 gap-5">{"".join(article_cards)}</div>', "/guides.html"), encoding="utf-8")
 
     legal = {
+        'methodology.html': ('Methodology & Data Sources', 'How AICreatorCalcs calculators and benchmarks are prepared, which official sources they check against, and how dates and corrections are handled.', methodology_body()),
         'about.html': ('About AICreatorCalcs', 'Who operates AICreatorCalcs, what its calculators cover, and how its creator and AI cost benchmarks are prepared.', "<h1 class='text-3xl sm:text-4xl font-black text-white mb-4'>About AICreatorCalcs</h1><p class='text-slate-300 leading-relaxed mb-4'>AICreatorCalcs is an independent, editor-operated reference site for creators, freelancers, and small AI product teams who need a quick sense-check before committing time or money. It brings together browser-based calculators for YouTube revenue, AI API usage, freelance pricing, SaaS unit economics, and compound growth, alongside practical guides that explain the assumptions behind the numbers.</p><p class='text-slate-300 leading-relaxed mb-4'>The site was created because creator income and AI running costs are often discussed with headline figures that hide the variables that matter: audience geography, watch format, token mix, billable hours, churn, taxes, and overhead. Our tools expose those inputs instead of presenting a single supposedly universal answer.</p><h2 class='text-xl font-extrabold text-white mt-8 mb-3'>How the numbers are prepared</h2><p class='text-slate-300 leading-relaxed mb-4'>Benchmarks are modelled from publicly available platform and vendor information, commonly reported creator revenue ranges, published API price schedules, and worked examples created for this site. Where a platform does not publish a fixed rate—YouTube RPM is the clearest example—we present planning ranges rather than pretending that a precise rate exists. API prices and model names can change quickly, so readers should confirm the current vendor price before signing a contract or setting a production budget.</p><p class='text-slate-300 leading-relaxed mb-4'>Guides are reviewed for arithmetic consistency and for whether the stated assumptions match the calculator being discussed. A benchmark is a starting point for a decision, not a promise of earnings, savings, or investment performance.</p><h2 class='text-xl font-extrabold text-white mt-8 mb-3'>Editorial independence</h2><p class='text-slate-300 leading-relaxed mb-4'>AICreatorCalcs is not operated by YouTube, Google, OpenAI, Anthropic, or any model provider mentioned in its guides. Some outbound links may be affiliate links or links to digital products; those relationships are disclosed on the relevant page and do not change the arithmetic in a calculator.</p><p class='text-slate-300 leading-relaxed mb-4'>Corrections are welcome, particularly when a vendor changes pricing or a platform changes its monetisation rules. Please use the contact page and include the page address and the source for the correction.</p>"),
         'privacy.html': ('Privacy Policy', 'How AICreatorCalcs handles calculator inputs, hosting logs, cookies, affiliate links, and possible future advertising.', '<h1 class=\'text-3xl sm:text-4xl font-black text-white mb-4\'>Privacy Policy</h1><p class=\'text-slate-300 leading-relaxed mb-4\'><strong>Last updated: 20 December 2026.</strong> This policy explains what information AICreatorCalcs collects, what it does not collect, and the choices available to visitors.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Calculator inputs</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>The calculators on this site run in your browser. Figures you type into a YouTube, token-cost, freelance-rate, SaaS, or compound-growth tool are used to produce the result on your device and are not submitted to an AICreatorCalcs account or database. We do not ask visitors to create an account to use the free tools.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Hosting and technical logs</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>Like most websites, our hosting and content-delivery providers may process technical information needed to deliver and protect the site, such as IP address, browser type, requested page, referring page, and the time of a request. This information may be used for security, abuse prevention, troubleshooting, and aggregate traffic measurement. We do not sell personal information.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Cookies and future advertising</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>AICreatorCalcs may apply to display advertising, including Google AdSense, to support the free calculators. Advertising is not described here as an existing service: if ads are enabled in the future, Google and other advertising partners may use cookies or similar technologies to serve and measure ads, including ads based on a visitor’s prior visits to this or other websites.</p><p class=\'text-slate-300 leading-relaxed mb-4\'>If personalised advertising is enabled, visitors will be able to manage Google ad personalisation through <a class="text-sky-400 hover:underline" href="https://adssettings.google.com/" rel="noopener noreferrer">Google Ad Settings</a>. Information about how Google uses data from partner sites is available in <a class="text-sky-400 hover:underline" href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">Google’s partner-sites policy</a>. You can also block or delete cookies in your browser, although some site features may then behave differently.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>External and affiliate links</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>Some pages link to software, marketplaces, or digital products. When you follow an external link, that provider’s privacy policy applies. Affiliate links may allow the destination to recognise that a visit came from AICreatorCalcs so that a commission can be attributed; they do not give us your payment-card details.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Email, retention, and your choices</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>If you email us, we use your address and message to respond and to maintain a record of corrections or support requests. Please do not send passwords, payment-card numbers, tax documents, or other sensitive records. Depending on where you live, you may have rights to request access to, correction of, or deletion of personal information we hold. Contact <a class="text-sky-400 hover:underline" href="mailto:contact@aicreatorcalcs.com">contact@aicreatorcalcs.com</a> to make a request.</p><p class=\'text-slate-300 leading-relaxed mb-4\'>We may update this policy when the site’s tools, advertising, or legal obligations change. The date at the top will be revised when a material update is published.</p>'),
         'terms.html': ('Terms of Service', 'Terms for using AICreatorCalcs calculators, benchmarks, and guides.', '<h1 class=\'text-3xl sm:text-4xl font-black text-white mb-4\'>Terms of Service</h1><p class=\'text-slate-300 leading-relaxed mb-4\'><strong>Last updated: 20 December 2026.</strong> By using AICreatorCalcs, you agree to these terms. If you do not agree, please do not use the site.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Estimates, not professional advice</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>Calculator results and benchmark figures are educational estimates based on the inputs and assumptions shown. They are not financial, investment, accounting, legal, or tax advice, and they do not guarantee creator revenue, API costs, client demand, or business profitability. Confirm current platform rules and vendor prices, and consult a qualified professional before making a material financial or tax decision.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Acceptable use</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>You may use the calculators and read the guides for personal or internal business planning. You must not attempt to disrupt the site, bypass security controls, scrape it in a way that imposes unreasonable load, misrepresent its results as audited figures, or use its content to create a misleading competing copy. Brief quotations with clear attribution and a link back are welcome.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Third-party services</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>Links to platforms, software providers, marketplaces, and digital products are provided for convenience. We do not control those services and are not responsible for their pricing, availability, content, or policies. A link or affiliate relationship is not an endorsement of every claim made by the destination.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Availability and liability</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>We aim to keep the tools accurate and available, but the site is provided “as is” without warranties that every figure is current or error-free. To the extent permitted by law, AICreatorCalcs is not liable for losses arising from reliance on an estimate or from temporary unavailability. Nothing in these terms limits liability that cannot legally be limited.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Changes</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>We may revise tools, benchmarks, and these terms as platforms and prices change. Continued use after an update means the revised terms apply to that later use. Questions can be sent to <a class="text-sky-400 hover:underline" href="mailto:contact@aicreatorcalcs.com">contact@aicreatorcalcs.com</a>.</p>'),
