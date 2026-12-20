@@ -2,6 +2,7 @@ import datetime
 import email.utils
 import html
 import json
+import re
 import subprocess
 import sys
 import textwrap
@@ -44,6 +45,110 @@ GUMROAD_CTA_HTML = f"""
 
 SITE_URL = "https://aicreatorcalcs.com"
 ADSENSE_CLIENT = ""  # Fill ca-pub-XXXXXXXXXXXXXXXX after AdSense approval
+
+CANONICAL_HOST = "aicreatorcalcs.com"
+LEGACY_REDIRECTS = {'/articles/estimating-monthly-token-costs-ai-support-bots-content-pipelines-2026': '/articles/estimating-monthly-ai-token-costs-support-bots-content-pipelines-2026', '/articles/hourly-rate-vs-value-based-retainers-solo-consultants-2026': '/articles/hourly-rate-vs-value-based-retainers-solo-consultants'}
+FAVICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AC">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#6366F1"/></linearGradient></defs>
+  <rect width="64" height="64" rx="14" fill="url(#g)"/>
+  <circle cx="50" cy="14" r="5" fill="#34D399"/>
+  <text x="32" y="41" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="900" fill="#0B0F19">AC</text>
+</svg>
+"""
+
+
+def canonical_path(path):
+    """Return the extensionless URL path used as this site's canonical form."""
+    path = str(path or "/")
+    suffix = ""
+    for marker in ("?", "#"):
+        if marker in path:
+            path, tail = path.split(marker, 1)
+            suffix = marker + tail
+            break
+    if path.endswith("/index.html"):
+        path = path[:-len("index.html")]
+    elif path.endswith(".html"):
+        path = path[:-len(".html")]
+    return (path or "/") + suffix
+
+
+def normalize_url(url):
+    url = str(url)
+    if url.startswith(SITE_URL):
+        return SITE_URL + canonical_path(url[len(SITE_URL):] or "/")
+    return url
+
+
+def normalize_html_links(markup):
+    """Normalize internal page links without rewriting external .html links."""
+    pattern = re.compile(r'(href=)(["\'])((?:' + re.escape(SITE_URL) + r')?/[^"\'<>]*?\.html)((?:[?#][^"\'<>]*)?)\2')
+    def repl(match):
+        prefix, quote, target, suffix = match.groups()
+        if target.startswith(SITE_URL):
+            target = normalize_url(target)
+        else:
+            target = canonical_path(target)
+        return f"{prefix}{quote}{target}{suffix or ''}{quote}"
+    return pattern.sub(repl, markup)
+
+
+def write_site_infrastructure():
+    """Write canonical-host redirects and brand assets into the Pages output."""
+    DIST.mkdir(parents=True, exist_ok=True)
+    (DIST / "favicon.svg").write_text(FAVICON_SVG, encoding="utf-8")
+    redirect_lines = ["/index.html / 301"]
+    if CANONICAL_HOST == "yallaplayguide.com":
+        redirect_lines.append("/en/index.html /en/ 301")
+    for old, new in LEGACY_REDIRECTS.items():
+        redirect_lines.append(f"{old} {new} 301")
+        redirect_lines.append(f"{old}.html {new} 301")
+        stale = DIST / old.lstrip("/")
+        for candidate in (stale.with_suffix(".html"), DIST / "pins" / f"{stale.name}.png"):
+            if candidate.exists():
+                candidate.unlink()
+    (DIST / "_redirects").write_text("\n".join(redirect_lines) + "\n", encoding="utf-8")
+    worker = """const CANONICAL_HOST = "__CANONICAL_HOST__";
+const LEGACY_REDIRECTS = __LEGACY_REDIRECTS__;
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const isCanonicalHost = url.hostname === CANONICAL_HOST;
+    const isWwwHost = url.hostname === `www.${CANONICAL_HOST}`;
+
+    if (url.pathname === "/favicon.ico") {
+      url.pathname = "/favicon.svg";
+      if (isWwwHost) url.hostname = CANONICAL_HOST;
+      return Response.redirect(url.toString(), 301);
+    }
+
+    if (isCanonicalHost || isWwwHost) {
+      let path = url.pathname;
+      if (path.endsWith("/index.html")) {
+        path = path.slice(0, -"index.html".length) || "/";
+      } else if (path.endsWith(".html")) {
+        path = path.slice(0, -".html".length);
+      }
+      if (Object.prototype.hasOwnProperty.call(LEGACY_REDIRECTS, path)) {
+        path = LEGACY_REDIRECTS[path];
+      }
+      if (isWwwHost || path !== url.pathname) {
+        url.protocol = "https:";
+        url.hostname = CANONICAL_HOST;
+        url.pathname = path;
+        return Response.redirect(url.toString(), 301);
+      }
+    }
+
+    return env.ASSETS.fetch(request);
+  },
+};
+""".replace("__CANONICAL_HOST__", CANONICAL_HOST).replace(
+        "__LEGACY_REDIRECTS__", json.dumps(LEGACY_REDIRECTS)
+    )
+    (DIST / "_worker.js").write_text(worker, encoding="utf-8")
+
 
 TOOLS = [
     {
@@ -260,6 +365,7 @@ def generate_pin_image(out_path, badge, headline, subline, cards):
 
 
 def render_page(title, desc, body_html, canonical_path="/", schema_json=None, og_image=None):
+    canonical_path = globals()["canonical_path"](canonical_path)
     adsense_tag = (
         f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>'
         if ADSENSE_CLIENT
@@ -271,11 +377,12 @@ def render_page(title, desc, body_html, canonical_path="/", schema_json=None, og
         if schema_json
         else ""
     )
-    return f"""<!DOCTYPE html>
+    rendered = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <title>{html.escape(title)} | AICreatorCalcs</title>
   <meta name="description" content="{html.escape(desc)}" />
   <meta property="og:title" content="{html.escape(title)} | AICreatorCalcs" />
@@ -333,6 +440,7 @@ def render_page(title, desc, body_html, canonical_path="/", schema_json=None, og
   </footer>
 </body>
 </html>"""
+    return normalize_html_links(rendered)
 
 
 def youtube_tool_html():
@@ -529,6 +637,7 @@ def compound_tool_html():
 
 
 def build_rss(items):
+    items = [{**it, "link": normalize_url(it["link"])} for it in items]
     now_rfc = email.utils.format_datetime(datetime.datetime.now(datetime.timezone.utc))
     item_xml = [
         f"    <item>\n"
@@ -1132,19 +1241,20 @@ def build():
     (DIST / "guides.html").write_text(render_page("Creator & AI Monetization Guides", "Actionable data-driven guides for creators, freelancers, and AI builders.", f'<h1 class="text-3xl font-black text-white mb-6">All Guides</h1><div class="grid grid-cols-1 md:grid-cols-2 gap-5">{"".join(article_cards)}</div>', "/guides.html"), encoding="utf-8")
 
     legal = {
-        "about.html": ("About AICreatorCalcs", "<h1 class='text-2xl font-black mb-4'>About AICreatorCalcs</h1><p class='text-slate-300'>AICreatorCalcs provides free, transparent calculators and benchmarks for digital creators, freelancers, and AI developers worldwide.</p>"),
-        "privacy.html": ("Privacy Policy", "<h1 class='text-2xl font-black mb-4'>Privacy Policy</h1><p class='text-slate-300'>All calculator inputs run locally in your browser. We use cookies and Google AdSense to fund free tools. You can manage personalized ads via Google Ad Settings.</p>"),
-        "terms.html": ("Terms of Service", "<h1 class='text-2xl font-black mb-4'>Terms of Service</h1><p class='text-slate-300'>All calculator outputs are estimates for educational and planning purposes, not financial or tax advice.</p>"),
-        "disclaimer.html": ("Affiliate Disclosure", "<h1 class='text-2xl font-black mb-4'>Affiliate Disclosure</h1><p class='text-slate-300'>Some links on AICreatorCalcs may be affiliate links to software or creator tools. We may earn a commission at no extra cost to you.</p>"),
-        "contact.html": ("Contact Us", "<h1 class='text-2xl font-black mb-4'>Contact Us</h1><p class='text-slate-300'>Questions or tool requests? Email <strong>contact@aicreatorcalcs.com</strong>.</p>"),
+        'about.html': ('About AICreatorCalcs', 'Who operates AICreatorCalcs, what its calculators cover, and how its creator and AI cost benchmarks are prepared.', "<h1 class='text-3xl sm:text-4xl font-black text-white mb-4'>About AICreatorCalcs</h1><p class='text-slate-300 leading-relaxed mb-4'>AICreatorCalcs is an independent, editor-operated reference site for creators, freelancers, and small AI product teams who need a quick sense-check before committing time or money. It brings together browser-based calculators for YouTube revenue, AI API usage, freelance pricing, SaaS unit economics, and compound growth, alongside practical guides that explain the assumptions behind the numbers.</p><p class='text-slate-300 leading-relaxed mb-4'>The site was created because creator income and AI running costs are often discussed with headline figures that hide the variables that matter: audience geography, watch format, token mix, billable hours, churn, taxes, and overhead. Our tools expose those inputs instead of presenting a single supposedly universal answer.</p><h2 class='text-xl font-extrabold text-white mt-8 mb-3'>How the numbers are prepared</h2><p class='text-slate-300 leading-relaxed mb-4'>Benchmarks are modelled from publicly available platform and vendor information, commonly reported creator revenue ranges, published API price schedules, and worked examples created for this site. Where a platform does not publish a fixed rate—YouTube RPM is the clearest example—we present planning ranges rather than pretending that a precise rate exists. API prices and model names can change quickly, so readers should confirm the current vendor price before signing a contract or setting a production budget.</p><p class='text-slate-300 leading-relaxed mb-4'>Guides are reviewed for arithmetic consistency and for whether the stated assumptions match the calculator being discussed. A benchmark is a starting point for a decision, not a promise of earnings, savings, or investment performance.</p><h2 class='text-xl font-extrabold text-white mt-8 mb-3'>Editorial independence</h2><p class='text-slate-300 leading-relaxed mb-4'>AICreatorCalcs is not operated by YouTube, Google, OpenAI, Anthropic, or any model provider mentioned in its guides. Some outbound links may be affiliate links or links to digital products; those relationships are disclosed on the relevant page and do not change the arithmetic in a calculator.</p><p class='text-slate-300 leading-relaxed mb-4'>Corrections are welcome, particularly when a vendor changes pricing or a platform changes its monetisation rules. Please use the contact page and include the page address and the source for the correction.</p>"),
+        'privacy.html': ('Privacy Policy', 'How AICreatorCalcs handles calculator inputs, hosting logs, cookies, affiliate links, and possible future advertising.', '<h1 class=\'text-3xl sm:text-4xl font-black text-white mb-4\'>Privacy Policy</h1><p class=\'text-slate-300 leading-relaxed mb-4\'><strong>Last updated: 20 December 2026.</strong> This policy explains what information AICreatorCalcs collects, what it does not collect, and the choices available to visitors.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Calculator inputs</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>The calculators on this site run in your browser. Figures you type into a YouTube, token-cost, freelance-rate, SaaS, or compound-growth tool are used to produce the result on your device and are not submitted to an AICreatorCalcs account or database. We do not ask visitors to create an account to use the free tools.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Hosting and technical logs</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>Like most websites, our hosting and content-delivery providers may process technical information needed to deliver and protect the site, such as IP address, browser type, requested page, referring page, and the time of a request. This information may be used for security, abuse prevention, troubleshooting, and aggregate traffic measurement. We do not sell personal information.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Cookies and future advertising</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>AICreatorCalcs may apply to display advertising, including Google AdSense, to support the free calculators. Advertising is not described here as an existing service: if ads are enabled in the future, Google and other advertising partners may use cookies or similar technologies to serve and measure ads, including ads based on a visitor’s prior visits to this or other websites.</p><p class=\'text-slate-300 leading-relaxed mb-4\'>If personalised advertising is enabled, visitors will be able to manage Google ad personalisation through <a class="text-sky-400 hover:underline" href="https://adssettings.google.com/" rel="noopener noreferrer">Google Ad Settings</a>. Information about how Google uses data from partner sites is available in <a class="text-sky-400 hover:underline" href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">Google’s partner-sites policy</a>. You can also block or delete cookies in your browser, although some site features may then behave differently.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>External and affiliate links</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>Some pages link to software, marketplaces, or digital products. When you follow an external link, that provider’s privacy policy applies. Affiliate links may allow the destination to recognise that a visit came from AICreatorCalcs so that a commission can be attributed; they do not give us your payment-card details.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Email, retention, and your choices</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>If you email us, we use your address and message to respond and to maintain a record of corrections or support requests. Please do not send passwords, payment-card numbers, tax documents, or other sensitive records. Depending on where you live, you may have rights to request access to, correction of, or deletion of personal information we hold. Contact <a class="text-sky-400 hover:underline" href="mailto:contact@aicreatorcalcs.com">contact@aicreatorcalcs.com</a> to make a request.</p><p class=\'text-slate-300 leading-relaxed mb-4\'>We may update this policy when the site’s tools, advertising, or legal obligations change. The date at the top will be revised when a material update is published.</p>'),
+        'terms.html': ('Terms of Service', 'Terms for using AICreatorCalcs calculators, benchmarks, and guides.', '<h1 class=\'text-3xl sm:text-4xl font-black text-white mb-4\'>Terms of Service</h1><p class=\'text-slate-300 leading-relaxed mb-4\'><strong>Last updated: 20 December 2026.</strong> By using AICreatorCalcs, you agree to these terms. If you do not agree, please do not use the site.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Estimates, not professional advice</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>Calculator results and benchmark figures are educational estimates based on the inputs and assumptions shown. They are not financial, investment, accounting, legal, or tax advice, and they do not guarantee creator revenue, API costs, client demand, or business profitability. Confirm current platform rules and vendor prices, and consult a qualified professional before making a material financial or tax decision.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Acceptable use</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>You may use the calculators and read the guides for personal or internal business planning. You must not attempt to disrupt the site, bypass security controls, scrape it in a way that imposes unreasonable load, misrepresent its results as audited figures, or use its content to create a misleading competing copy. Brief quotations with clear attribution and a link back are welcome.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Third-party services</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>Links to platforms, software providers, marketplaces, and digital products are provided for convenience. We do not control those services and are not responsible for their pricing, availability, content, or policies. A link or affiliate relationship is not an endorsement of every claim made by the destination.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Availability and liability</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>We aim to keep the tools accurate and available, but the site is provided “as is” without warranties that every figure is current or error-free. To the extent permitted by law, AICreatorCalcs is not liable for losses arising from reliance on an estimate or from temporary unavailability. Nothing in these terms limits liability that cannot legally be limited.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Changes</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>We may revise tools, benchmarks, and these terms as platforms and prices change. Continued use after an update means the revised terms apply to that later use. Questions can be sent to <a class="text-sky-400 hover:underline" href="mailto:contact@aicreatorcalcs.com">contact@aicreatorcalcs.com</a>.</p>'),
+        'disclaimer.html': ('Affiliate Disclosure', 'How affiliate links and digital-product recommendations work on AICreatorCalcs.', "<h1 class='text-3xl sm:text-4xl font-black text-white mb-4'>Affiliate Disclosure</h1><p class='text-slate-300 leading-relaxed mb-4'>Some links on AICreatorCalcs may be affiliate links to software, marketplaces, or creator tools, and some may lead to digital products sold by the site operator. If you buy through an affiliate link, we may earn a commission at no additional cost to you.</p><p class='text-slate-300 leading-relaxed mb-4'>Affiliate relationships do not determine calculator formulas or benchmark ranges. Readers should compare alternatives, check current pricing and renewal terms, and decide based on their own workflow rather than on a commission relationship. Prices and product features can change after a guide is published.</p>"),
+        'contact.html': ('Contact Us', 'Contact AICreatorCalcs about calculator corrections, pricing updates, and tool requests.', '<h1 class=\'text-3xl sm:text-4xl font-black text-white mb-4\'>Contact Us</h1><p class=\'text-slate-300 leading-relaxed mb-4\'>For corrections, updated vendor pricing, broken links, or requests for a new calculator, email <a class="text-sky-400 hover:underline" href="mailto:contact@aicreatorcalcs.com"><strong>contact@aicreatorcalcs.com</strong></a>.</p><p class=\'text-slate-300 leading-relaxed mb-4\'>Please include the page address, the figure or statement you believe is wrong, and a source we can verify. That helps us distinguish a genuine pricing change from a difference in assumptions.</p><p class=\'text-slate-300 leading-relaxed mb-4\'>We read correction requests, but we cannot provide personalised tax, investment, or business advice by email. Please do not send passwords, payment details, identity documents, or confidential client data.</p>'),
     }
-    for fname, (lt, lb) in legal.items():
-        (DIST / fname).write_text(render_page(lt, lt, f"<div class='max-w-3xl mx-auto'>{lb}</div>", f"/{fname}"), encoding="utf-8")
+    for fname, (lt, ld, lb) in legal.items():
+        (DIST / fname).write_text(render_page(lt, ld, f"<div class='max-w-3xl mx-auto'>{lb}</div>", f"/{fname}"), encoding="utf-8")
 
+    write_site_infrastructure()
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
     (DIST / "ads.txt").write_text("# Paste your Google AdSense pub-XXXXXXXXXXXXXXXX line here once approved\n", encoding="utf-8")
     (DIST / "rss.xml").write_text(build_rss(rss_items), encoding="utf-8")
-    sitemap_items = "\n".join(f"  <url><loc>{u}</loc></url>" for u in sorted(set(urls)))
+    sitemap_items = "\n".join(f"  <url><loc>{u}</loc></url>" for u in sorted({normalize_url(u) for u in urls}))
     (DIST / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sitemap_items}\n</urlset>\n', encoding="utf-8")
     print(f"Built 5 calculators + {len(BENCHMARK_PAGES)} benchmarks + {len(articles)} guides + {len(rss_items)} Pin PNGs + rss.xml into dist/")
 
