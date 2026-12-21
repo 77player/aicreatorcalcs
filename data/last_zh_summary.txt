@@ -1,3 +1,3 @@
-### 新文章：Gumroad vs Lemon Squeezy vs Stripe Fees: Net Profit Math on $15 to $49 Templates
+### 新文章：Churn Rate Math for Bootstrapped Micro-SaaS: Why 8% Monthly Churn Caps Your MRR
 
-本文深度对比了Gumroad、Lemon Squeezy和Stripe在15至49美元数字模板销售中的实际手续费与净利润。通过详细的数学公式与真实案例算账，帮助自由职业者和创造者根据客单价和全球买家地理分布选择最具成本效益的结账平台，最大化提现收益并规避税务合规风险。
+本文深度剖析了自举微型SaaS（Micro-SaaS）面临的残酷留存数学。文章指出，当月流失率（Churn Rate）达到8%时，无论每月新客获取力度多大，MRR（月经常性收入）都会触顶天花板。通过具体案例与财务模型计算，文章阐述了高流失率吞噬收益的机理，并给出了降低流失、优化定价及改进首日体验的实操策略。
