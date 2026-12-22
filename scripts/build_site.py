@@ -96,6 +96,7 @@ def normalize_html_links(markup):
 # --- A5 E-E-A-T minimal set (2026-12-20): editorial byline, dates, sources ---
 EDITORIAL_TEAM = "AICreatorCalcs Editorial Team"
 PAGE_UPDATED = "2026-12-20"  # date byline/source/methodology links were added
+BENCHMARK_UPDATED = "2026-12-22"  # date per-benchmark editorial notes were added
 # Official/vendor source pages, each verified reachable (HTTP 200) on 2026-12-20.
 SOURCE_LINKS = {
     "AI API Costs": [
@@ -839,7 +840,7 @@ BENCHMARK_PAGES = [
             ("US / UK / CA Majority", "$0.08 – $0.14", "$80 – $140", "Highest Shorts pool share"),
             ("Mixed English Global", "$0.04 – $0.08", "$40 – $80", "Typical international channel"),
             ("Emerging Markets Heavy", "$0.01 – $0.03", "$10 – $30", "Low advertiser CPM"),
-            ("Shorts + Digital Product Link", "0.1% conv.", "$1,500+ (at $15)", "Direct product beats ad pool"),
+            ("Shorts + Digital Product Link", "0.01% conv.", "$1,500 (at $15)", "Direct product beats ad pool"),
         ],
         "cols": ("Traffic Profile", "Shorts RPM", "1M Views Revenue", "Strategy"),
         "takeaway": "Treat YouTube Shorts as free top-of-funnel discovery, not an AdSense engine. Converting even 0.05% of 1M Shorts viewers into a $15 toolkit yields $7,500—over 60x the Shorts ad payout.",
@@ -1152,6 +1153,214 @@ BENCHMARK_PAGES = [
     },
 ]
 
+
+# Unique per-benchmark editorial notes (A4 template-page enrichment, 2026-12-22).
+# Each entry: heading, two paragraphs, three driver bullets. All figures are
+# arithmetic on the ranges already shown in the page table -- modelled
+# estimates, not measured earnings or vendor quotes.
+BENCHMARK_NOTES = {
+    "youtube-10k-views-earnings": (
+        "Why the same 10,000 views can pay $25 or $170",
+        "Take the midpoint of each range in the table. A gaming video at a $2.50 RPM earns about $25 from 10,000 views, while a personal-finance video at a $17 RPM earns about $170 -- roughly seven times as much for identical view counts. Nothing about the view count changed; the advertisers bidding for that audience changed. Finance viewers are being sold credit cards, brokerage accounts and tax software, so each thousand of them is worth far more at auction than a thousand viewers being sold games and snacks.",
+        "Two reading rules prevent most misestimates at this scale. First, RPM is already the creator's share after YouTube's cut, so do not multiply the result by 55% a second time. Second, never borrow a US finance RPM for a global entertainment audience: geography and niche stack, and applying the top row of this table to the bottom row overstates income by an order of magnitude. At 10,000 views, treat AdSense as a signal of niche value, not as a salary.",
+        [
+            ("Advertiser intent", "search-driven finance and software topics attract buyers, not just viewers, and bids follow purchase intent."),
+            ("Audience geography", "a mostly US/UK audience can double or triple RPM versus a mostly emerging-market audience in the same niche."),
+            ("Season", "fourth-quarter advertiser budgets usually lift RPM; January budgets usually cut it, so the same video earns differently by month."),
+        ],
+    ),
+    "youtube-100k-views-earnings": (
+        "Geography, not effort, is the 10x lever at 100,000 views",
+        "At 100,000 views the table's midpoints run from about $130 for a developing-market audience ($1.30 RPM) to about $1,400 for a US/Australia audience ($14 RPM). The creator did the same work in both cases. What differs is where the viewers live and therefore which advertisers compete for them, which is why two channels with identical view graphs can report incomes that look like different businesses.",
+        "To estimate your own figure, weight the rows by your actual audience split instead of picking one row. If 60% of views come from a $12 RPM region and 40% from a $2 RPM region, the blended RPM is 0.6 x $12 + 0.4 x $2 = $8, so 100,000 views pay about $800. Video length then moves that blended number: uploads over eight minutes can carry mid-roll ads, which is the main reason longer tutorials out-earn short uploads at equal views.",
+        [
+            ("Viewer location", "RPM follows the viewer's country and language, not the creator's -- check the geography report before forecasting."),
+            ("Mid-roll eligibility", "videos over eight minutes can add ad breaks, lifting revenue per view without extra traffic."),
+            ("Niche overlay", "geography multiplies the niche effect from the 10K benchmark; a US finance audience sits at the top of both scales."),
+        ],
+    ),
+    "youtube-1m-views-earnings": (
+        "A million views is a format question before it is a money question",
+        "The spread in this table is the widest on the site: a million long-form finance views at a $17 midpoint RPM pay about $17,000, while a million Shorts views at a $0.08 midpoint RPM pay about $80. That is a difference of more than 200x for the same headline view count, which is why 'a million views' means almost nothing until the format and niche are named.",
+        "A viral spike also tends to earn at the low end of its row. Sudden traffic usually arrives from broader, less targeted audiences than a channel's regular search traffic, so the realised RPM on a breakout video is often below the channel average. Sponsorships are deliberately excluded from the table: a brand deal on a million-view video can exceed the AdSense figure, but it depends on negotiation, category exclusivity and usage rights, so adding a guessed sponsor fee to an AdSense estimate mixes two different kinds of money.",
+        [
+            ("Format", "long-form watch-page ads and the pooled Shorts feed are different revenue systems; never average them together."),
+            ("Traffic source", "search and suggested traffic from loyal viewers usually monetises better than a one-off viral surge."),
+            ("Tax reserve", "a single large payout is still self-employment income; reserving the tax share immediately avoids an April surprise."),
+        ],
+    ),
+    "youtube-shorts-1m-views-pay": (
+        "Shorts pay in audience; the cash has to come from somewhere else",
+        "Shorts revenue comes from a shared pool: ads run between Shorts rather than on a specific video, music licensing is deducted, and creators receive a share of what remains. That structure is why a million Shorts views typically produce $50-$110 while a million long-form views produce thousands. The format is built for discovery, and its economics only make sense when the discovered audience is led somewhere that pays better.",
+        "The conversion arithmetic shows how little funnel performance is needed to beat the ad pool. If just 0.01% of a million viewers -- 100 people -- buy a $15 toolkit, that is $1,500, already more than ten times the typical Shorts payout. At 0.05% conversion, 500 buyers produce $7,500. The practical bottleneck is not the percentage; it is whether the Short gives viewers a concrete next step and whether the product matches the exact problem the Short raised.",
+        [
+            ("Pool mechanics", "revenue is allocated from a shared feed pool after licensing deductions, so per-view pay stays in cents."),
+            ("Audience region", "US/UK/CA-heavy Shorts traffic earns several times the RPM of emerging-market-heavy traffic."),
+            ("Funnel fit", "a product or long-form video that continues the Short's topic converts; a generic link in the bio usually does not."),
+        ],
+    ),
+    "youtube-finance-vs-gaming-rpm": (
+        "Views needed is just $3,000 divided by RPM -- the hard part is everything else",
+        "The table is simple inverse arithmetic: at a $15 RPM, $3,000 a month needs 200,000 views; at a $2.50 gaming RPM it needs 1,200,000. Choosing a high-RPM niche therefore cuts the required audience by about six times. What the arithmetic hides is that finance and B2B software audiences are harder to win: the topics demand credibility, the competition includes established channels and institutions, and a wrong claim carries reputational or regulatory risk that a gameplay video does not.",
+        "Gaming's low RPM is partly offset by a much higher view ceiling and by revenue lines this table excludes -- memberships, live-stream support and gear affiliates. The realistic reading is not 'finance always wins' but that the two niches are different businesses: one monetises a small, valuable audience, the other monetises scale and community. Hybrid topics, such as the business of gaming or software for creators, sometimes capture part of both advantages.",
+        [
+            ("Credibility cost", "high-RPM niches require expertise viewers can verify; faking it collapses trust and sponsor value."),
+            ("View ceiling", "entertainment topics can reach audiences finance never will, compensating for low per-view pay."),
+            ("Revenue mix", "sponsors and affiliates usually matter more than AdSense in finance, and memberships matter more in gaming."),
+        ],
+    ),
+    "gemini-3-5-flash-lite-pricing": (
+        "Output tokens are 94% of the bill -- shorten answers before switching models",
+        "Work through one article at the listed prices: 1,000 input tokens cost $0.0003 and 2,000 output tokens cost $0.005, for a total of about $0.0053. The output side is roughly 94% of that cost, because output is priced at $2.50 per million against $0.30 for input. The same pattern holds across the table: whoever controls answer length controls the bill.",
+        "That makes output caps, structured formats and 'answer in under 300 words' instructions the highest-value cost controls, ahead of model shopping. Two multipliers are easy to forget in a budget: retries and regenerations. A pipeline that rejects and rewrites 30% of drafts does not cost the table figure; it costs about 1.3 times the table figure. Prices also change without much notice, so confirm the current vendor rate before committing a production budget to these numbers.",
+        [
+            ("Output length", "capping or structuring responses cuts the dominant cost term directly."),
+            ("Retry rate", "failed generations, validation loops and rewrites multiply token spend beyond the single-pass estimate."),
+            ("Context stuffing", "sending whole documents on every call inflates input; retrieval or caching usually beats brute-force context."),
+        ],
+    ),
+    "ai-chatbot-100k-messages-cost": (
+        "Routing, not model choice, is where the margin is",
+        "At 100,000 messages a month with 1,500 input and 300 output tokens each, the lightweight tier costs about $120 -- $0.0012 per message -- while the flagship tier costs about $900, or $0.009 per message. The hybrid row shows why architecture beats allegiance to one model: sending 85% of routine traffic to the light tier and escalating 15% costs about $237, close to the light tier's price with flagship quality where it matters.",
+        "The estimate is most sensitive to two assumptions. First, conversation history: if resending history doubles average input from 1,500 to 3,000 tokens, the light tier's input cost doubles from $45 to $90 and the monthly total rises from $120 to about $165. Second, the escalation rate: if 30% of messages need the flagship instead of 15%, the hybrid bill rises to roughly $354. Measure both on real traffic before pricing a support product around this table.",
+        [
+            ("Escalation rate", "the share of messages that truly need a flagship model decides whether hybrid routing saves 70% or 30%."),
+            ("History growth", "multi-turn chats resend prior turns as input unless older turns are summarised or cached."),
+            ("Deflection value", "cost per message only matters against the human support cost each resolved message replaces."),
+        ],
+    ),
+    "llm-api-cost-1m-tokens-compared": (
+        "'A million tokens' is ambiguous until the input/output mix is stated",
+        "Headline token prices hide the mix. Take the general production chat tier at midpoints of $1.00 input and $4.00 output per million. One million tokens split 750,000 input and 250,000 output costs $0.75 + $1.00 = $1.75. The same tier processing one million input plus one million output -- two million tokens in total -- costs $5.00. Both can be described as 'a million tokens', yet one bill is nearly three times the other.",
+        "Because output is priced four to eight times higher than input, the cheapest optimisation is usually asking for less text: structured JSON instead of prose, diffs instead of whole files, summaries instead of transcripts. The second cheapest is matching tier to task -- classification and extraction rarely need a flagship, while architecture and long-context research often justify one. Budget from your measured input/output ratio, not from a blended headline rate.",
+        [
+            ("Mix ratio", "a chat workload, a document pipeline and a code generator have very different input/output splits."),
+            ("Output discipline", "format constraints and length caps attack the most expensive token class first."),
+            ("Tier matching", "routing easy calls to light models saves more than negotiating small discounts on a flagship."),
+        ],
+    ),
+    "ai-content-pipeline-monthly-cost": (
+        "The API bill is trivial; editing time and content quality are the real costs",
+        "The token arithmetic is almost comically small: 300 articles a month at the listed volumes cost about $2.01 in API fees, and static hosting can be free. The binding constraints sit elsewhere. If a human spends just ten minutes reviewing each of those 300 articles, that is 50 hours of editorial time -- at any reasonable hourly value, hundreds of times the API bill. A pipeline budget that counts tokens but not review time is measuring the cheapest input and ignoring the expensive one.",
+        "Quality is the other real cost. Search engines and ad networks both penalise thin, duplicated, mass-produced pages, so publishing 300 unreviewed articles can damage the domain that hosts them. The sustainable version of this model uses automation for drafting and formatting while keeping human judgment on topic choice, accuracy and whether a page deserves to exist. On that basis the table's message stands: infrastructure will not be what stops a small content site.",
+        [
+            ("Review time", "ten minutes of human checking per article outweighs the entire monthly API spend."),
+            ("Indexing risk", "low-value bulk pages can suppress a whole domain's search and ad eligibility."),
+            ("Domain renewal", "at roughly $34 a year for three domains, renewals -- not tokens -- are the largest cash cost."),
+        ],
+    ),
+    "prompt-caching-savings-breakdown": (
+        "Caching discounts repetition, so design prompts with a stable prefix",
+        "The worked example: a 10,000-token system prompt sent 1,000 times a day is 300 million input tokens a month, costing $90 uncached at $0.30 per million. With a cached-prefix discount the same traffic falls to about $25. Nothing about the model's answers changed; the saving comes entirely from not paying full price to re-read identical instructions.",
+        "Three conditions decide whether you see that saving. The repeated text must sit at the start of the prompt, with variable user content after it, or the prefix will not match. Calls must arrive within the cache's lifetime, so sporadic traffic gets few hits -- at a 50% hit rate the saving roughly halves. And the discount applies to input only: output tokens are billed as usual, so caching cannot fix a bill dominated by long answers. Short prompts and one-off batches gain little; shared knowledge bases and long system prompts gain the most.",
+        [
+            ("Prefix stability", "put fixed instructions and documents first; put the changing user request last."),
+            ("Hit rate", "savings scale with how often calls repeat inside the cache window; measure hits, not hopes."),
+            ("Output share", "if long answers dominate the bill, output caps save more than input caching."),
+        ],
+    ),
+    "freelance-rate-for-100k-income": (
+        "'$100K' means three different rates depending on what is left after tax",
+        "This table separates targets that are often confused. Billing $100,000 gross at $80 an hour over 1,250 billable hours leaves roughly $65,000 after tax and gaps. Clearing $100,000 of pre-tax profit after $12,000 of costs needs about $90 an hour. Taking home $100,000 after a 30% tax load needs roughly $155,000 of gross revenue, or about $124 an hour at the same utilisation. Quoting a rate before deciding which $100K you mean is how freelancers underprice by a third.",
+        "Utilisation is the other silent variable. The same $155,000 gross target at 1,000 billable hours instead of 1,250 requires $155 an hour, not $124. Sales calls, proposals, bookkeeping, revisions and holidays all come out of the billable pool, so the honest denominator is the hours clients actually pay for. Retainers help precisely because they convert uncertain utilisation into contracted hours.",
+        [
+            ("Target definition", "gross revenue, pre-tax profit and after-tax take-home are three different goals with three different rates."),
+            ("Billable share", "most solo operators bill 22-26 hours a week; pricing on 40 guarantees a shortfall."),
+            ("Payment lag", "net-30 or net-60 terms mean the rate must also finance the gap between work and cash."),
+        ],
+    ),
+    "freelance-rate-for-150k-income": (
+        "At $150K net, the constraint is client concentration, not arithmetic",
+        "The arithmetic is straightforward: about $225,000 of gross revenue, which is $180 an hour at 1,250 billable hours or four retainer clients at $4,700 a month. The risk profile is not straightforward. Four clients means losing one removes a quarter of revenue overnight, and at $180 an hour clients scrutinise timesheets in a way they do not at $80. That is why the retainer row matters: fixed monthly fees shift the conversation from hours watched to outcomes delivered.",
+        "Sensitivity cuts both ways. If expenses or the effective tax rate come in higher than modelled, the gross target rises above $225,000 and every hourly figure in the table rises with it. If a productised offer lets the same work be sold repeatedly, the hours denominator stops being the limit altogether. Entity choice also enters at this level -- many US solo earners ask a CPA whether an S-Corp election beats sole-proprietor taxation after payroll costs -- but that is individual tax advice, not a table lookup.",
+        [
+            ("Concentration", "four retainers is efficient and fragile; one churn event is a 25% revenue cut."),
+            ("Rate ceiling", "above roughly $150 an hour, packaging and positioning matter more than the hourly number."),
+            ("Tax structure", "entity elections can move the net figure materially and need professional advice at this income."),
+        ],
+    ),
+    "us-1099-quarterly-tax-breakdown": (
+        "Reserve on net profit, and expect the percentage to rise with income",
+        "The reserve percentages in this table climb from about 25% at $40,000 of net profit to about 34% at $200,000, because self-employment tax applies from the first dollar while income-tax brackets bite harder as profit grows. A single flat rule such as 'save 25%' therefore under-reserves exactly when the bill gets large. The quarterly figures are simply the annual reserve divided by four; uneven income should be annualised rather than divided evenly.",
+        "Two omissions to add for your own situation: state income tax, which this federal-focused table does not include, and the effect of deductions, which reduce the net-profit base before any percentage is applied. Reserving 30% of gross revenue over-saves and starves cash flow; reserving 30% of true net profit is the intended habit. A separate savings account, funded on every payout, turns the quarterly deadline into a transfer rather than a shock.",
+        [
+            ("Net, not gross", "deduct legitimate expenses first; the reserve percentage applies to profit."),
+            ("State tax", "add your state's rate on top of the federal reserve shown here."),
+            ("Uneven quarters", "a large fourth quarter needs a larger January payment, not an average one."),
+        ],
+    ),
+    "w2-salary-vs-1099-contractor-rate": (
+        "The multiplier is right, but check which hours it multiplies",
+        "The 1.35x-1.5x conversion exists because a W-2 salary quietly includes the employer's half of payroll tax, health insurance, retirement matching, paid leave and equipment. A $100,000 salary therefore needs roughly $135,000-$150,000 of 1099 gross to break even, or $68-$75 an hour across 2,000 paid hours. The catch is in that denominator: contractors rarely bill 2,000 hours. At 1,250 billable hours, the same $135,000 requires $108 an hour, not $68.",
+        "So use the table in two steps. First convert the salary to an equivalent gross using the multiplier. Then divide by realistic billable hours, not by 2,080. The value of benefits also varies by person: employer health coverage is worth far more to someone with dependants than to someone already covered by a partner's plan, and a generous 401(k) match can add several percent on its own. Adjust the multiplier to the actual package being left behind.",
+        [
+            ("Billable denominator", "divide the equivalent gross by hours clients pay for, not by full-time hours."),
+            ("Benefits value", "health cover, retirement match and paid leave differ by employer and household; price your own."),
+            ("Risk premium", "contract income can stop without notice; the multiplier compensates for that insecurity too."),
+        ],
+    ),
+    "creator-sponsorship-pricing-guide": (
+        "Brands buy average views and audience fit, not subscriber counts",
+        "Sponsorship pricing runs on expected views: a channel averaging 25,000 views per video at a $20 broad-niche CPM commands about $500, while the same audience in B2B or finance at a $50 CPM commands about $1,250. Subscriber count enters only as weak evidence of future views. Creators who quote from their best video rather than their recent average usually end up renegotiating or delivering make-good placements.",
+        "The newsletter row works the same way once opens replace views: 10,000 subscribers at a 45% open rate is 4,500 opens, so a $250-$400 placement is roughly $56-$89 per thousand opens -- expensive per impression, justified only by audience trust and intent. Separately, the base fee buys organic placement only. Paid-ad usage rights, whitelisting and category exclusivity are additional inventory and should be priced as such, as should slow payment terms.",
+        [
+            ("Average, not peak", "quote from recent median views; brands check, and shortfalls trigger make-goods."),
+            ("Audience fit", "a small audience of buyers outprices a large audience of browsers in B2B categories."),
+            ("Rights and exclusivity", "usage rights and competitor lockouts are separate products with separate prices."),
+        ],
+    ),
+    "micro-saas-10k-mrr-math": (
+        "Price decides how many customers you must find -- and replace",
+        "The user counts are simple division: $10,000 a month needs 1,112 users at $9, 345 at $29, or 51 at $199. The less obvious number is replacement. At 5% monthly churn, a 345-user product loses about 17 users every month just standing still, so growth requires acquiring those 17 before adding a single net new customer. Higher prices shrink both the acquisition target and the support queue that comes with it.",
+        "Trial conversion assumptions deserve the same scrutiny as price. The table's funnel volumes assume 2-5% of trials convert; halve the conversion rate and the required trial volume doubles, which for a solo founder usually means paid acquisition or a much longer timeline. Annual plans change cash timing rather than the user math: they collect a year upfront and reduce cancellation opportunities, but the monthly recurring figure still depends on how many customers renew.",
+        [
+            ("Churn replacement", "at 5% monthly churn you must replace a twentieth of the base every month before growing."),
+            ("Conversion realism", "funnel volume doubles if trial conversion halves; measure before committing to a price tier."),
+            ("Support load", "a thousand $9 users generate far more tickets than fifty $199 users for the same revenue."),
+        ],
+    ),
+    "saas-churn-impact-on-ltv": (
+        "LTV is ARPU divided by churn -- then adjusted for margin",
+        "The table's lifespans come from inverting churn: 2% monthly churn implies an average life of 50 months, 5% implies 20 months, and 10% implies 10 months. Multiply by $49 ARPU and the gross lifetime values are $2,450, $980 and $490. Note that the table's 4% row shows $1,225, which is the gross figure before costs. At an 80% gross margin the economically relevant LTV for that row is about $980, and acquisition spending should be judged against the margin-adjusted number.",
+        "Churn measured on a small base is noisy: with 100 customers, two extra cancellations move monthly churn by two percentage points and swing the LTV estimate wildly. Cohort views -- how each month's signups retain over time -- separate onboarding problems from product-value problems better than a single blended rate. Expansion revenue also bends the formula: if surviving customers spend more over time, realised LTV exceeds the simple ARPU-over-churn estimate.",
+        [
+            ("Margin adjustment", "multiply gross LTV by gross margin before comparing it with acquisition cost."),
+            ("Small-sample noise", "below a few hundred customers, monthly churn swings are mostly luck; use cohorts."),
+            ("Expansion revenue", "upsells and seat growth raise realised LTV above the static formula."),
+        ],
+    ),
+    "creator-1000-per-month-roadmap": (
+        "Four paths to $1,000 differ mainly in how much traffic they demand",
+        "At a $10 RPM, display ads alone need 100,000 monthly views for $1,000. A $15 digital product needs 67 sales, which at 1% conversion means about 6,700 targeted visitors. A $25 affiliate commission needs 40 signups. The traffic requirement falls by more than ten times between the first and second path, but the second path demands something ads do not: a product worth buying and visitors with the specific problem it solves.",
+        "Gross figures also need haircuts before they become income. Product revenue loses payment and platform fees, refunds and tax; affiliate revenue depends on approval, cookie windows and the merchant's continued programme; ad revenue depends on approval and traffic quality. The hybrid row is the resilient option precisely because no single platform decision can zero it. For a small site, the practical sequence is usually product or affiliate first, ads as a later floor under the same traffic.",
+        [
+            ("Traffic quality", "6,700 visitors with a problem out-earn 100,000 casual viewers; intent beats volume."),
+            ("Fees and refunds", "net product revenue is the sticker price minus platform fees, refunds and tax."),
+            ("Platform dependence", "ads, affiliates and marketplaces can each change terms; a hybrid stack survives any one change."),
+        ],
+    ),
+    "digital-products-vs-adsense-math": (
+        "Revenue per thousand visitors is the fair comparison -- and it is not close",
+        "Display ads at a $12 RPM pay $12 per thousand visitors. A $15 product converting at 0.5% sells five copies per thousand visitors and pays $75 -- more than six times as much on identical traffic. Even after a haircut for fees and refunds, say $13 net per sale, the figure is $65 per thousand. The gap exists because an advertiser rents attention cheaply, while a buyer pays for a solved problem.",
+        "Conversion rate is where this comparison can mislead. Half a percent assumes visitors arrived with the relevant problem, typically from search or a tool page; cold social traffic may convert at a tenth of that, which would put product revenue near ad revenue. Price is the other lever: a $25 product converting at 0.4% yields $100 per thousand, beating a $15 product at 0.5%. Test price and conversion together, and keep ads running underneath -- the combined row shows they stack rather than compete.",
+        [
+            ("Visitor intent", "search and tool traffic converts; casual feed traffic mostly does not."),
+            ("Net per sale", "use revenue after fees and refunds, not the sticker price, in the per-thousand math."),
+            ("Price testing", "a higher price at slightly lower conversion often wins; measure both, not one."),
+        ],
+    ),
+    "solo-creator-tax-deduction-savings": (
+        "A deduction saves your marginal rate, not the full amount",
+        "The table's savings follow one rule: tax saved equals the deduction multiplied by the marginal rate. At roughly 30%, $10,000 of legitimate write-offs saves about $3,000 -- valuable, but not $10,000. This is also why the same expense is worth more in a high-income year than a low-income one, and why buying equipment purely 'for the deduction' still costs about 70 cents of every dollar spent.",
+        "Documentation decides whether the saving survives scrutiny. Software, domains and API fees need invoices; a home office needs a defensible workspace calculation and, under US rules, regular and exclusive business use; payments to contractors need the right forms collected before thresholds are crossed. Some equipment costs may have to be spread over years rather than deducted at once, depending on the rules that apply. Keep a monthly expense log while receipts are fresh, and treat this page as arithmetic, not tax advice.",
+        [
+            ("Marginal rate", "savings scale with your tax bracket; the same receipt is worth less in a lean year."),
+            ("Paper trail", "invoices, workspace measurements and contractor forms turn claims into deductions."),
+            ("Timing", "when an expense is deductible can matter as much as whether it is; check before large purchases."),
+        ],
+    ),
+}
+
 def build():
     articles = json.loads(DATA_FILE.read_text(encoding="utf-8")) if DATA_FILE.exists() else []
     for d in [DIST, DIST / "tools", DIST / "articles", DIST / "pins", DIST / "benchmarks"]:
@@ -1286,6 +1495,22 @@ def build():
             "@type": "FAQPage",
             "mainEntity": [{"@type": "Question", "name": b["faq_q"], "acceptedAnswer": {"@type": "Answer", "text": b["faq_a"]}}]
         }
+        note = BENCHMARK_NOTES.get(b["slug"])
+        if note:
+            note_heading, note_p1, note_p2, note_drivers = note
+            drivers_html = "".join(
+                f'<li class="text-sm text-slate-300 leading-relaxed"><span class="font-bold text-white">{html.escape(lbl)}:</span> {html.escape(txt)}</li>'
+                for lbl, txt in note_drivers
+            )
+            notes_html = f"""
+          <div class="rounded-2xl bg-slate-900/60 border border-slate-800 p-5 sm:p-6 mb-8">
+            <h2 class="text-lg font-extrabold text-white mb-3">{html.escape(note_heading)}</h2>
+            <p class="text-sm text-slate-300 leading-relaxed mb-4">{html.escape(note_p1)}</p>
+            <p class="text-sm text-slate-300 leading-relaxed mb-4">{html.escape(note_p2)}</p>
+            <ul class="list-disc pl-5 space-y-2">{drivers_html}</ul>
+          </div>"""
+        else:
+            notes_html = ""
         b_body = f"""
         <article class="max-w-4xl mx-auto">
           <div class="text-xs font-extrabold text-sky-400 uppercase tracking-wider mb-2">{html.escape(b['cluster'])} · 2026 Benchmark</div>
@@ -1300,6 +1525,7 @@ def build():
               <tbody>{rows_html}</tbody>
             </table>
           </div>
+          {notes_html}
           <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 sm:p-6 mb-8">
             <h2 class="text-lg font-extrabold text-white mb-2">Key Takeaway &amp; Next Step</h2>
             <p class="text-sm text-slate-300 leading-relaxed mb-4">{html.escape(b['takeaway'])}</p>
@@ -1310,7 +1536,7 @@ def build():
             <p class="text-sm text-slate-300 leading-relaxed">{html.escape(b['faq_a'])}</p>
           </div>
           {GUMROAD_CTA_HTML}
-          <p class="text-xs sm:text-sm text-slate-400 mt-6">Prepared by the {EDITORIAL_TEAM} · Page updated {PAGE_UPDATED} · Modelled estimates, not measured earnings.</p>
+          <p class="text-xs sm:text-sm text-slate-400 mt-6">Prepared by the {EDITORIAL_TEAM} · Page updated {BENCHMARK_UPDATED} · Modelled estimates, not measured earnings.</p>
           {sources_html(BENCHMARK_SOURCES.get(b['cluster'], []))}
           <div class="mt-8">
             <h3 class="text-sm font-extrabold text-slate-400 uppercase tracking-wider mb-3">Related {html.escape(b['cluster'])} Benchmarks</h3>
