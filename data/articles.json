@@ -1,5 +1,42 @@
 [
   {
+    "id": "substack-vs-beehiiv-monetization-math-10k-readers",
+    "category": "Newsletter Business",
+    "date": "2026-12-22",
+    "title": "Substack vs Beehiiv Monetization Math: Sponsorships vs Paid Subscriptions at 10K Readers",
+    "excerpt": "Compare exact net earnings between Substack and Beehiiv for a 10,000-subscriber newsletter. Model out sponsorship CPMs versus paid subscription paywalls to see which model maximizes creator profit.",
+    "intro": "Choosing the right publishing platform is one of the most critical financial decisions an independent newsletter publisher can make. In 2026, the two heavyweights—Substack and Beehiiv—offer drastically different economic engines. Substack acts as an ecosystem built heavily around a 10% take rate on paid subscriptions, integrating its internal network and chat features seamlessly, but lacking native ad-serving infrastructure. Beehiiv, conversely, runs on a zero-revenue-share model for subscriptions, charging flat monthly tiers while providing an integrated ad network, recommendation boost network, and advanced audience segmentation tools. For a creator sitting at the 10,000 subscriber milestone, the choice between leaning into programmatic/direct sponsorships versus building a gated paid tier completely alters net monthly take-home pay. This guide breaks down the exact transactional math, platform fees, and revenue models to help you architect the most profitable newsletter stack.",
+    "sections": [
+      {
+        "heading": "The 10K Subscriber Benchmark: Platform Fee Structures & Net Take-Home Math",
+        "body": "To evaluate Substack versus Beehiiv, we must first look at how platform fees eat into your revenue at a 10,000 subscriber base. Assume an average open rate of 40%, giving you 4,000 engaged eyeballs per send. On Substack, if you launch a paid tier at $10/month and convert 3% of your total list (300 paid subscribers), you generate $3,000/month in gross subscription revenue. Substack takes a flat 10% fee ($300), plus Stripe processing fees of roughly 2.9% + $0.30 per transaction (approx. $117 total), leaving you with a net monthly payout of $2,583. On Beehiiv, operating on the Scale Plan ($99/month flat fee) with zero revenue share on subscriptions, those same 300 paid subscribers yield $3,000 gross. After subtracting Stripe's processing fee ($117) and the $99 platform subscription, your net take-home rises to $2,784—saving you over $2,000 annually purely on platform rake. However, if your strategy pivots away from paid subscriptions and toward sponsorships, the calculation shifts entirely to how each platform handles ad inventory monetization and built-in recommendation monetization."
+      },
+      {
+        "heading": "Sponsorships vs Paid Subscriptions: Running the Revenue Equations at 10K Scale",
+        "body": "Let us model two distinct monetization paths for a 10,000-subscriber newsletter with a 40% open rate (4,000 opens per edition). Path A is the Sponsorship Model, heavily favored on Beehiiv via the Beehiiv Ad Network. At 4,000 opens, a niche B2B or tech newsletter can command a sponsorship CPM (Cost Per Mille) of $40 for primary banner placements. Running one primary sponsor per weekly issue (4 issues a month) yields 16,000 total ad impressions. The math: (16,000 / 1,000) * $40 = $640 gross monthly ad revenue. If you utilize Beehiiv's Boosts network to acquire new free subscribers by recommending others, net acquisition costs can drop to zero, keeping your list growing organically while ads fund operations. Path B is the Paid Subscription Model. If you maintain a free weekly digest and gate deep-dive tutorials behind a $15/month paywall, converting 2.5% of your list (250 subscribers) brings in $3,750 gross. Factoring in Beehiiv's flat fee and Stripe processing, your net is $3,534. Clearly, for high-value niche content, subscriptions vastly outperform sponsorships at the 10K mark, whereas broad lifestyle newsletters often find sponsorships easier to scale without hitting paywall fatigue."
+      },
+      {
+        "heading": "Strategic Optimization: Avoiding Hidden Margin Leaks and Choosing Your Stack",
+        "body": "Maximizing your newsletter business requires plugging margin leaks that silently drain your profits. First, beware of double-taxation on digital goods: ensure your payment gateway (Stripe via Beehiiv or Substack) correctly calculates US state-level sales tax and EU VAT to prevent unexpected year-end liabilities. Second, do not ignore the cost of list churn. A paid subscription model experiencing a standard 5% monthly churn will require constant top-of-funnel acquisition to stay flat. If you choose Beehiiv, leverage their internal Boosts marketplace to monetize your free subscriber exit intent, offsetting acquisition costs. If you choose Substack, lean heavily into the Substack Recommendations engine, which trades free subscribers organically without ad spend. Creators focused purely on building a media empire with multiple ad slots, custom domains, and zero percentage cuts should deploy Beehiiv Scale. Creators who want a turnkey, community-centric blog and newsletter hybrid where readers happily pay for exclusive posts will find Substack's frictionless setup harder to beat, despite the 10% fee."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Does Beehiiv take any percentage of my paid subscription revenue?",
+        "a": "No. Beehiiv operates on a zero-revenue-share model for subscriptions across all paid plans. You only pay a flat monthly subscription fee (plus standard Stripe processing fees)."
+      },
+      {
+        "q": "What is the typical conversion rate for paid newsletters at the 10K subscriber mark?",
+        "a": "Industry benchmarks show a paid conversion rate between 1.5% and 3.5% for targeted professional or niche newsletters, dropping below 1% for broad, general-interest consumer newsletters."
+      },
+      {
+        "q": "Can I run programmatic ads on Substack easily?",
+        "a": "Substack does not have a native programmatic ad network comparable to Beehiiv's Ad Network. Substack creators typically must source and manage direct sponsorships manually."
+      }
+    ],
+    "zh_summary": "本文深度对比了Substack与Beehiiv在10,000订阅量级下的盈利数学。详细拆解了平台抽成、Stripe费率、赞助CPM与付费订阅转化率的实际净收入模型，帮助创作者选择最具利润空间的独立邮件营利栈。"
+  },
+  {
     "id": "churn-rate-math-bootstrapped-micro-saas-mrrcap",
     "category": "SaaS Economics",
     "date": "2026-12-21",
