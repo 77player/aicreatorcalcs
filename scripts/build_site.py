@@ -548,8 +548,8 @@ def render_page(title, desc, body_html, canonical_path="/", schema_json=None, og
     return normalize_html_links(rendered)
 
 
-def youtube_tool_html():
-    return """
+def youtube_tool_html(heading="h1"):
+    body = """
     <section class="max-w-3xl mx-auto">
       <div class="inline-block px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-bold mb-3">CREATOR REVENUE CALCULATOR</div>
       <h1 class="text-2xl sm:text-4xl font-black text-white mb-2">YouTube AdSense &amp; RPM Earnings Calculator (2026)</h1>
@@ -593,6 +593,9 @@ def youtube_tool_html():
       document.getElementById('yt-niche').addEventListener('change', calcYT);
       calcYT();
     </script>"""
+    if heading != "h1":
+        body = body.replace("<h1 ", f"<{heading} ", 1).replace("</h1>", f"</{heading}>", 1)
+    return body
 
 
 def ai_token_tool_html():
@@ -1366,7 +1369,7 @@ def build():
     for d in [DIST, DIST / "tools", DIST / "articles", DIST / "pins", DIST / "benchmarks"]:
         d.mkdir(parents=True, exist_ok=True)
 
-    urls = [f"{SITE_URL}/", f"{SITE_URL}/guides.html", f"{SITE_URL}/methodology.html", f"{SITE_URL}/about.html", f"{SITE_URL}/privacy.html", f"{SITE_URL}/terms.html", f"{SITE_URL}/disclaimer.html", f"{SITE_URL}/contact.html"]
+    urls = [f"{SITE_URL}/", f"{SITE_URL}/guides.html", f"{SITE_URL}/benchmarks.html", f"{SITE_URL}/methodology.html", f"{SITE_URL}/about.html", f"{SITE_URL}/privacy.html", f"{SITE_URL}/terms.html", f"{SITE_URL}/disclaimer.html", f"{SITE_URL}/contact.html"]
     rss_items = []
     now_dt = datetime.datetime.now(datetime.timezone.utc)
 
@@ -1558,7 +1561,15 @@ def build():
           <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">{t['desc']}</p>
         </div>
         <span class="mt-4 text-xs font-extrabold text-emerald-400">Open Calculator →</span>
-      </a>""" for t in TOOLS)
+      </a>""" for t in TOOLS if t["slug"] != "youtube-money")
+
+    featured_benchmark_slugs = {
+        "youtube-100k-views-earnings", "youtube-finance-vs-gaming-rpm",
+        "llm-api-cost-1m-tokens-compared", "gemini-3-5-flash-lite-pricing",
+        "freelance-rate-for-100k-income", "creator-sponsorship-pricing-guide",
+        "micro-saas-10k-mrr-math", "creator-1000-per-month-roadmap",
+    }
+    featured_benchmark_cards = [card for b, card in zip(BENCHMARK_PAGES, benchmark_cards) if b["slug"] in featured_benchmark_slugs]
 
     home_body = f"""
     <section class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 border border-slate-800 p-6 sm:p-10 mb-8">
@@ -1566,13 +1577,28 @@ def build():
       <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight mb-3">Smart Calculators for <span class="accent-grad">AI Builders &amp; Creators</span></h1>
       <p class="text-sm sm:text-base text-slate-300 max-w-2xl">Estimate YouTube RPM income, compare 2026 AI API token costs, price your freelance services, and model SaaS growth in seconds.</p>
     </section>
-    <section class="mb-10"><h2 class="text-xl sm:text-2xl font-black text-white mb-5">Interactive Calculators</h2><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">{tool_cards}</div></section>
-    {GUMROAD_CTA_HTML}
+    <section class="mb-10">{youtube_tool_html("h2")}<p class="text-center mt-4"><a href="/tools/youtube-money.html" class="text-xs font-bold text-sky-400 hover:underline">Open the full YouTube RPM calculator page →</a></p></section>
+    <section class="mb-10"><h2 class="text-xl sm:text-2xl font-black text-white mb-5">More Interactive Calculators</h2><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">{tool_cards}</div></section>
     <section class="mb-10"><div class="flex items-center justify-between mb-5"><h2 class="text-xl sm:text-2xl font-black text-white">Latest Monetization &amp; AI Cost Guides</h2><a href="/guides.html" class="text-xs font-bold text-sky-400 hover:underline">View All →</a></div><div class="grid grid-cols-1 md:grid-cols-2 gap-5">{"".join(article_cards[:4])}</div></section>
-    <section><h2 class="text-xl sm:text-2xl font-black text-white mb-4">2026 Creator, AI &amp; 1099 Tax Benchmarks (20 Guides)</h2><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">{"".join(benchmark_cards)}</div></section>"""
+    {GUMROAD_CTA_HTML}
+    <section><div class="flex items-center justify-between mb-4"><h2 class="text-xl sm:text-2xl font-black text-white">2026 Creator, AI &amp; 1099 Tax Benchmarks</h2><a href="/benchmarks.html" class="text-xs font-bold text-sky-400 hover:underline whitespace-nowrap ml-4">View all 20 →</a></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">{"".join(featured_benchmark_cards)}</div></section>"""
 
     (DIST / "index.html").write_text(render_page("Free AI, Creator & Freelance Calculators", "Interactive calculators for YouTube RPM, AI API token costs, freelance pricing, and SaaS unit economics.", home_body, "/"), encoding="utf-8")
     (DIST / "guides.html").write_text(render_page("Creator & AI Monetization Guides", "Actionable data-driven guides for creators, freelancers, and AI builders.", f'<h1 class="text-3xl font-black text-white mb-6">All Guides</h1><div class="grid grid-cols-1 md:grid-cols-2 gap-5">{"".join(article_cards)}</div>', "/guides.html"), encoding="utf-8")
+
+    benchmark_index_sections = []
+    for cluster in dict.fromkeys(b["cluster"] for b in BENCHMARK_PAGES):
+        cluster_cards = "".join(f"""
+          <a href="/benchmarks/{b['slug']}.html" class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-4 transition-all block">
+            <div class="text-sm font-bold text-white leading-snug mb-1.5">{html.escape(b['title'])}</div>
+            <p class="text-xs text-slate-400 leading-relaxed">{html.escape(b['desc'])}</p>
+          </a>""" for b in BENCHMARK_PAGES if b["cluster"] == cluster)
+        benchmark_index_sections.append(f'<section class="mb-10"><h2 class="text-xl sm:text-2xl font-black text-white mb-4">{html.escape(cluster)}</h2><div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">{cluster_cards}</div></section>')
+    benchmarks_body = f"""
+    <h1 class="text-3xl sm:text-4xl font-black text-white mb-3">2026 Creator, AI &amp; 1099 Tax Benchmarks</h1>
+    <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl mb-10">All {len(BENCHMARK_PAGES)} benchmark guides: modelled 2026 ranges for YouTube RPM earnings, AI API costs, freelance pricing, and SaaS unit economics. Each guide shows its assumptions and links to the matching calculator so you can run your own numbers.</p>
+    {"".join(benchmark_index_sections)}"""
+    (DIST / "benchmarks.html").write_text(render_page("2026 Creator, AI & 1099 Tax Benchmarks", "All 20 benchmark guides on YouTube RPM earnings, AI API costs, freelance pricing, and SaaS unit economics, with assumptions and matching calculators.", benchmarks_body, "/benchmarks.html"), encoding="utf-8")
 
     legal = {
         'methodology.html': ('Methodology & Data Sources', 'How AICreatorCalcs calculators and benchmarks are prepared, which official sources they check against, and how dates and corrections are handled.', methodology_body()),

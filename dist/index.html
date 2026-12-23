@@ -48,15 +48,51 @@
       <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight mb-3">Smart Calculators for <span class="accent-grad">AI Builders &amp; Creators</span></h1>
       <p class="text-sm sm:text-base text-slate-300 max-w-2xl">Estimate YouTube RPM income, compare 2026 AI API token costs, price your freelance services, and model SaaS growth in seconds.</p>
     </section>
-    <section class="mb-10"><h2 class="text-xl sm:text-2xl font-black text-white mb-5">Interactive Calculators</h2><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-      <a href="/tools/youtube-money" class="group rounded-2xl bg-slate-900 border border-slate-800 hover:border-sky-400/60 p-5 flex flex-col justify-between transition-all">
-        <div>
-          <span class="inline-block px-2.5 py-0.5 rounded bg-sky-500/15 text-sky-400 text-[11px] font-bold mb-2.5">Creator Earnings</span>
-          <h2 class="text-base sm:text-lg font-extrabold text-white group-hover:text-sky-400 mb-2">YouTube AdSense & RPM Earnings Calculator (2026)</h2>
-          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">Estimate daily, monthly, and yearly YouTube ad revenue by niche RPM, views, and Shorts vs. long-form split.</p>
+    <section class="mb-10">
+    <section class="max-w-3xl mx-auto">
+      <div class="inline-block px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-bold mb-3">CREATOR REVENUE CALCULATOR</div>
+      <h2 class="text-2xl sm:text-4xl font-black text-white mb-2">YouTube AdSense &amp; RPM Earnings Calculator (2026)</h2>
+      <p class="text-sm text-slate-400 mb-6">Estimate your daily, monthly, and annual YouTube ad income based on views, content niche RPM, and audience tier.</p>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">Daily Views: <span id="yt-v-lbl" class="text-sky-400">10,000</span></label>
+            <input id="yt-views" type="range" min="500" max="200000" step="500" value="10000" class="w-full accent-sky-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">Content Niche (Typical US/Tier-1 RPM)</label>
+            <select id="yt-niche" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white">
+              <option value="18">Personal Finance &amp; Investing ($18 RPM)</option>
+              <option value="14">AI, Software &amp; B2B Tech ($14 RPM)</option>
+              <option value="10" selected>Business, Productivity &amp; Career ($10 RPM)</option>
+              <option value="5">Education &amp; Documentaries ($5 RPM)</option>
+              <option value="2.5">Gaming &amp; Entertainment ($2.50 RPM)</option>
+              <option value="0.08">YouTube Shorts ($0.08 RPM)</option>
+            </select>
+          </div>
         </div>
-        <span class="mt-4 text-xs font-extrabold text-emerald-400">Open Calculator →</span>
-      </a>
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800"><div class="text-xs text-slate-400">Daily</div><div id="yt-day" class="text-xl sm:text-2xl font-black text-white mt-1">$100</div></div>
+          <div class="p-4 rounded-xl bg-slate-950 border border-sky-500/40"><div class="text-xs text-sky-300 font-bold">Monthly</div><div id="yt-mo" class="text-xl sm:text-2xl font-black text-sky-400 mt-1">$3,000</div></div>
+          <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/40"><div class="text-xs text-emerald-300 font-bold">Yearly</div><div id="yt-yr" class="text-xl sm:text-2xl font-black text-emerald-400 mt-1">$36,500</div></div>
+        </div>
+      </div>
+    </section>
+    <script>
+      function calcYT() {
+        const v = Number(document.getElementById('yt-views').value);
+        const rpm = Number(document.getElementById('yt-niche').value);
+        document.getElementById('yt-v-lbl').textContent = v.toLocaleString();
+        const day = (v / 1000) * rpm;
+        document.getElementById('yt-day').textContent = '$' + Math.round(day).toLocaleString();
+        document.getElementById('yt-mo').textContent = '$' + Math.round(day * 30).toLocaleString();
+        document.getElementById('yt-yr').textContent = '$' + Math.round(day * 365).toLocaleString();
+      }
+      document.getElementById('yt-views').addEventListener('input', calcYT);
+      document.getElementById('yt-niche').addEventListener('change', calcYT);
+      calcYT();
+    </script><p class="text-center mt-4"><a href="/tools/youtube-money" class="text-xs font-bold text-sky-400 hover:underline">Open the full YouTube RPM calculator page →</a></p></section>
+    <section class="mb-10"><h2 class="text-xl sm:text-2xl font-black text-white mb-5">More Interactive Calculators</h2><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
       <a href="/tools/ai-token-cost" class="group rounded-2xl bg-slate-900 border border-slate-800 hover:border-sky-400/60 p-5 flex flex-col justify-between transition-all">
         <div>
           <span class="inline-block px-2.5 py-0.5 rounded bg-sky-500/15 text-sky-400 text-[11px] font-bold mb-2.5">AI & Developers</span>
@@ -89,29 +125,6 @@
         </div>
         <span class="mt-4 text-xs font-extrabold text-emerald-400">Open Calculator →</span>
       </a></div></section>
-    
-<section class="my-8 rounded-2xl bg-gradient-to-br from-emerald-950/90 via-slate-900 to-slate-950 border border-emerald-500/40 p-6 sm:p-7 shadow-xl">
-  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-    <div class="space-y-2 max-w-2xl">
-      <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-extrabold tracking-wide uppercase">
-        Excel + PDF Toolkit · One-Time $15
-      </div>
-      <h3 class="text-xl sm:text-2xl font-black text-white leading-tight">
-        2026–2027 Creator Income, Sponsorship &amp; Tax Tracker
-      </h3>
-      <p class="text-sm text-slate-300 leading-relaxed">
-        Stop paying $35–$55/month for accounting software. Track AdSense, brand deals, affiliate payouts, deductible write-offs, and automatic Quarterly Tax Reserves in one clean Excel/Google Sheets workbook + printable 2-page PDF Tax Write-Off Checklist.
-      </p>
-    </div>
-    <div class="flex-shrink-0 flex flex-col items-start md:items-end gap-2">
-      <a href="https://rokhjow.gumroad.com/l/qoczje" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-sm sm:text-base transition-all shadow-lg shadow-emerald-500/20 whitespace-nowrap">
-        Get the Toolkit — $15 →
-      </a>
-      <span class="text-xs text-slate-400">Instant digital download · Works in Excel &amp; Google Sheets</span>
-    </div>
-  </div>
-</section>
-
     <section class="mb-10"><div class="flex items-center justify-between mb-5"><h2 class="text-xl sm:text-2xl font-black text-white">Latest Monetization &amp; AI Cost Guides</h2><a href="/guides" class="text-xs font-bold text-sky-400 hover:underline">View All →</a></div><div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <article class="rounded-2xl bg-slate-900 border border-slate-800 hover:border-sky-400/50 p-5 flex flex-col justify-between transition-all">
           <div>
@@ -157,22 +170,33 @@
           </div>
           <a href="/articles/llc-vs-s-corp-profit-threshold-creator-taxes" class="mt-4 text-xs font-extrabold text-sky-400 hover:underline">Read Full Breakdown →</a>
         </article></div></section>
-    <section><h2 class="text-xl sm:text-2xl font-black text-white mb-4">2026 Creator, AI &amp; 1099 Tax Benchmarks (20 Guides)</h2><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <a href="/benchmarks/youtube-10k-views-earnings" class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-4 transition-all block">
-            <div class="text-[11px] font-bold text-emerald-400 mb-1">YouTube RPM</div>
-            <div class="text-sm font-bold text-white leading-snug">How Much Does YouTube Pay for 10,000 Views? (2026 RPM Breakdown)</div>
-          </a>
+    
+<section class="my-8 rounded-2xl bg-gradient-to-br from-emerald-950/90 via-slate-900 to-slate-950 border border-emerald-500/40 p-6 sm:p-7 shadow-xl">
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+    <div class="space-y-2 max-w-2xl">
+      <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-extrabold tracking-wide uppercase">
+        Excel + PDF Toolkit · One-Time $15
+      </div>
+      <h3 class="text-xl sm:text-2xl font-black text-white leading-tight">
+        2026–2027 Creator Income, Sponsorship &amp; Tax Tracker
+      </h3>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        Stop paying $35–$55/month for accounting software. Track AdSense, brand deals, affiliate payouts, deductible write-offs, and automatic Quarterly Tax Reserves in one clean Excel/Google Sheets workbook + printable 2-page PDF Tax Write-Off Checklist.
+      </p>
+    </div>
+    <div class="flex-shrink-0 flex flex-col items-start md:items-end gap-2">
+      <a href="https://rokhjow.gumroad.com/l/qoczje" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-sm sm:text-base transition-all shadow-lg shadow-emerald-500/20 whitespace-nowrap">
+        Get the Toolkit — $15 →
+      </a>
+      <span class="text-xs text-slate-400">Instant digital download · Works in Excel &amp; Google Sheets</span>
+    </div>
+  </div>
+</section>
+
+    <section><div class="flex items-center justify-between mb-4"><h2 class="text-xl sm:text-2xl font-black text-white">2026 Creator, AI &amp; 1099 Tax Benchmarks</h2><a href="/benchmarks" class="text-xs font-bold text-sky-400 hover:underline whitespace-nowrap ml-4">View all 20 →</a></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           <a href="/benchmarks/youtube-100k-views-earnings" class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-4 transition-all block">
             <div class="text-[11px] font-bold text-emerald-400 mb-1">YouTube RPM</div>
             <div class="text-sm font-bold text-white leading-snug">How Much Does YouTube Pay for 100,000 Views in 2026?</div>
-          </a>
-          <a href="/benchmarks/youtube-1m-views-earnings" class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-4 transition-all block">
-            <div class="text-[11px] font-bold text-emerald-400 mb-1">YouTube RPM</div>
-            <div class="text-sm font-bold text-white leading-snug">How Much Does YouTube Pay for 1 Million Views in 2026?</div>
-          </a>
-          <a href="/benchmarks/youtube-shorts-1m-views-pay" class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-4 transition-all block">
-            <div class="text-[11px] font-bold text-emerald-400 mb-1">YouTube RPM</div>
-            <div class="text-sm font-bold text-white leading-snug">YouTube Shorts 1 Million Views Payout: Real 2026 RPM Benchmarks</div>
           </a>
           <a href="/benchmarks/youtube-finance-vs-gaming-rpm" class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-4 transition-all block">
             <div class="text-[11px] font-bold text-emerald-400 mb-1">YouTube RPM</div>
@@ -182,37 +206,13 @@
             <div class="text-[11px] font-bold text-emerald-400 mb-1">AI API Costs</div>
             <div class="text-sm font-bold text-white leading-snug">Gemini 3.5 Flash-Lite API Cost Calculator &amp; Monthly Token Budget (2026)</div>
           </a>
-          <a href="/benchmarks/ai-chatbot-100k-messages-cost" class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-4 transition-all block">
-            <div class="text-[11px] font-bold text-emerald-400 mb-1">AI API Costs</div>
-            <div class="text-sm font-bold text-white leading-snug">How Much Does 100,000 AI Chatbot Messages Cost per Month? (2026)</div>
-          </a>
           <a href="/benchmarks/llm-api-cost-1m-tokens-compared" class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-4 transition-all block">
             <div class="text-[11px] font-bold text-emerald-400 mb-1">AI API Costs</div>
             <div class="text-sm font-bold text-white leading-snug">1 Million Tokens Cost Comparison: Budget vs Flagship AI Models (2026)</div>
           </a>
-          <a href="/benchmarks/ai-content-pipeline-monthly-cost" class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-4 transition-all block">
-            <div class="text-[11px] font-bold text-emerald-400 mb-1">AI API Costs</div>
-            <div class="text-sm font-bold text-white leading-snug">Automated AI Content Site API Cost: 30 vs 300 Articles per Month</div>
-          </a>
-          <a href="/benchmarks/prompt-caching-savings-breakdown" class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-4 transition-all block">
-            <div class="text-[11px] font-bold text-emerald-400 mb-1">AI API Costs</div>
-            <div class="text-sm font-bold text-white leading-snug">How Much Does Prompt Caching Save on High-Volume AI Workflows?</div>
-          </a>
           <a href="/benchmarks/freelance-rate-for-100k-income" class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-4 transition-all block">
             <div class="text-[11px] font-bold text-emerald-400 mb-1">Freelance Pricing</div>
             <div class="text-sm font-bold text-white leading-snug">What Hourly Rate Do You Need to Make $100,000/Year Freelancing?</div>
-          </a>
-          <a href="/benchmarks/freelance-rate-for-150k-income" class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-4 transition-all block">
-            <div class="text-[11px] font-bold text-emerald-400 mb-1">Freelance Pricing</div>
-            <div class="text-sm font-bold text-white leading-snug">Freelance Hourly Rate Needed for $150,000 Net Income (2026 Tax Math)</div>
-          </a>
-          <a href="/benchmarks/us-1099-quarterly-tax-breakdown" class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-4 transition-all block">
-            <div class="text-[11px] font-bold text-emerald-400 mb-1">Freelance Pricing</div>
-            <div class="text-sm font-bold text-white leading-snug">US 1099 Creator Quarterly Tax Reserve: Exact Breakdown ($50K–$200K)</div>
-          </a>
-          <a href="/benchmarks/w2-salary-vs-1099-contractor-rate" class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-4 transition-all block">
-            <div class="text-[11px] font-bold text-emerald-400 mb-1">Freelance Pricing</div>
-            <div class="text-sm font-bold text-white leading-snug">W-2 Salary vs 1099 Contractor Rate: The 1.35x–1.5x Conversion Formula</div>
           </a>
           <a href="/benchmarks/creator-sponsorship-pricing-guide" class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-4 transition-all block">
             <div class="text-[11px] font-bold text-emerald-400 mb-1">Freelance Pricing</div>
@@ -222,21 +222,9 @@
             <div class="text-[11px] font-bold text-emerald-400 mb-1">SaaS &amp; Wealth</div>
             <div class="text-sm font-bold text-white leading-snug">How Many Paid Users Do You Need to Reach $10,000 MRR?</div>
           </a>
-          <a href="/benchmarks/saas-churn-impact-on-ltv" class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-4 transition-all block">
-            <div class="text-[11px] font-bold text-emerald-400 mb-1">SaaS &amp; Wealth</div>
-            <div class="text-sm font-bold text-white leading-snug">How 2% vs 5% vs 8% Monthly Churn Changes Your SaaS LTV</div>
-          </a>
           <a href="/benchmarks/creator-1000-per-month-roadmap" class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-4 transition-all block">
             <div class="text-[11px] font-bold text-emerald-400 mb-1">SaaS &amp; Wealth</div>
             <div class="text-sm font-bold text-white leading-snug">How Many Views or Sales You Need to Make $1,000/Month as a Creator</div>
-          </a>
-          <a href="/benchmarks/digital-products-vs-adsense-math" class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-4 transition-all block">
-            <div class="text-[11px] font-bold text-emerald-400 mb-1">SaaS &amp; Wealth</div>
-            <div class="text-sm font-bold text-white leading-snug">$15 Digital Product vs Google AdSense: Revenue per 1,000 Visitors</div>
-          </a>
-          <a href="/benchmarks/solo-creator-tax-deduction-savings" class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-4 transition-all block">
-            <div class="text-[11px] font-bold text-emerald-400 mb-1">SaaS &amp; Wealth</div>
-            <div class="text-sm font-bold text-white leading-snug">How $5,000–$15,000 in Creator Write-Offs Lower Your Tax Bill (2026)</div>
           </a></div></section>
   </main>
 
