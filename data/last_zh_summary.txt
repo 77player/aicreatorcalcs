@@ -1,3 +1,3 @@
-### 新文章：Solo Creator Write-Offs: Exact Formulas for Home Office, Camera Gear & AI Software Deductions
+### 新文章：Voice AI & Text-to-Speech API Unit Economics: Cost Per 10-Minute Podcast or Video
 
-本文专为美英地区的独立创作者、自由职业者及AI开发者撰写，深入剖析家庭办公室、摄影摄像器材以及AI软件订阅费用的合法税务抵扣公式与审计防范要点。
+本文专为AI内容创作者和开发者撰写，深度剖析了10分钟播客或视频使用语音AI与文本转语音（TTS）API的单位经济学与成本结构。文章详细对比了ElevenLabs、OpenAI等主流API的字符计费模型，提供了一个周更播客的实际算例，并分享了通过分层生成与缓存策略降低70%语音API开支的优化指南。
