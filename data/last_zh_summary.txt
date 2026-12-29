@@ -1,3 +1,3 @@
-### 新文章：Solo 401(k) vs SEP IRA for Self-Employed Creators: Maxing Tax-Deferred Contributions
+### 新文章：Context Window Cost Traps: Why Long Chat Histories Quietly 5x Your Monthly API Bill
 
-本文面向美国/英国的自由职业者与数字创作者，深入对比了Solo 401(k)与SEP IRA两种退休账户的税务计算模型。通过15万美元净利润的实际案例，揭示了Solo 401(k)在雇员与雇主双重身份下的限额优势，帮助高收入自雇创作者最大化税前扣除额并规避合规误区。
+本文分析了长对话历史如何通过二次方增长的Token消耗潜移默化地使AI API账单飙升5倍。文章深入剖析了状态式聊天的成本数学模型，提供了真实商业案例算账，并分享了滑动窗口、后台摘要及提示词缓存等架构级优化方案，帮助出海开发者与独立创作者守护利润空间。
