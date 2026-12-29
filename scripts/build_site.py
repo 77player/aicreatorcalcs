@@ -1100,8 +1100,8 @@ BENCHMARK_PAGES = [
     {
         "slug": "creator-1000-per-month-roadmap",
         "cluster": "SaaS & Wealth",
-        "title": "How Many Views or Sales You Need to Make $1,000/Month as a Creator",
-        "desc": "Compare 4 realistic paths to your first $1,000/month online: AdSense, $15 Digital Toolkits, Affiliate Commissions, and Sponsorships.",
+        "title": "How to Make $1,000/Month as a Creator in 2026: Views & Sales Needed",
+        "desc": "Four realistic paths to your first $1,000/month in 2026, with exact numbers: 100K views at a $10 RPM, 67 sales of a $15 digital product, or 40 affiliate signups at $25.",
         "tool_slug": "compound-income",
         "tool_name": "Creator Wealth & Compound Calculator",
         "cards": [("AdSense ($10 RPM)", "100K views/mo"), ("$15 Digital Product", "67 sales/mo"), ("$25 Affiliate CPA", "40 signups/mo")],
@@ -1364,6 +1364,48 @@ BENCHMARK_NOTES = {
     ),
 }
 
+# Targeted internal links (2026-12-29): push the two pages closest to page 1
+# in Search Console (Shorts vs long-form article, $1,000/month roadmap) from
+# related high-traffic pages, with search-intent anchor text.
+SHORTS_ARTICLE_PATH = "/articles/youtube-shorts-vs-long-form-revenue-1000-month-2026-12-08.html"
+ROADMAP_PATH = "/benchmarks/creator-1000-per-month-roadmap.html"
+FINANCE_RPM_PATH = "/benchmarks/youtube-finance-vs-gaming-rpm.html"
+BENCHMARK_EXTRA_LINKS = {
+    "youtube-1m-views-earnings": [
+        (SHORTS_ARTICLE_PATH, "YouTube Shorts vs long-form revenue: views needed to make $1,000/month"),
+        (ROADMAP_PATH, "how many views or sales you need to make $1,000/month as a creator"),
+    ],
+    "youtube-100k-views-earnings": [
+        (ROADMAP_PATH, "how to make $1,000/month as a creator: views and sales needed"),
+    ],
+    "youtube-shorts-1m-views-pay": [
+        (SHORTS_ARTICLE_PATH, "YouTube Shorts vs long-form revenue compared, with exact $1,000/month view counts"),
+    ],
+    "youtube-finance-vs-gaming-rpm": [
+        (SHORTS_ARTICLE_PATH, "Shorts vs long-form RPM: why format matters as much as niche"),
+        (ROADMAP_PATH, "turning RPM into a $1,000/month creator income plan"),
+    ],
+    "creator-1000-per-month-roadmap": [
+        (SHORTS_ARTICLE_PATH, "YouTube Shorts vs long-form revenue: which format reaches $1,000/month first"),
+    ],
+}
+ARTICLE_EXTRA_LINKS = {
+    "youtube-shorts-vs-long-form-revenue-1000-month-2026-12-08": [
+        (ROADMAP_PATH, "how to make $1,000/month as a creator: views and sales needed"),
+        (FINANCE_RPM_PATH, "YouTube finance vs gaming RPM: which niche pays more per view"),
+    ],
+}
+
+def extra_links_html(links):
+    if not links:
+        return ""
+    items = "".join(
+        f'<li class="text-sm text-slate-300 leading-relaxed"><a href="{href}" class="text-sky-400 hover:underline font-semibold">{html.escape(anchor)}</a></li>'
+        for href, anchor in links
+    )
+    return f'<div class="mt-8"><h3 class="text-sm font-extrabold text-slate-400 uppercase tracking-wider mb-3">Keep Going</h3><ul class="list-disc pl-5 space-y-2">{items}</ul></div>'
+
+
 def build():
     articles = json.loads(DATA_FILE.read_text(encoding="utf-8")) if DATA_FILE.exists() else []
     for d in [DIST, DIST / "tools", DIST / "articles", DIST / "pins", DIST / "benchmarks"]:
@@ -1458,7 +1500,7 @@ def build():
           {"".join(sec_parts)}
           <h3 class="text-lg font-extrabold text-white mt-8 mb-3">Frequently Asked Questions</h3>
           <div class="space-y-3">{"".join(faq_parts)}</div>
-          {sources_html(SLUG_SOURCES.get(slug, SOURCE_LINKS.get(cat, [])))}
+          {extra_links_html(ARTICLE_EXTRA_LINKS.get(slug, []))}{sources_html(SLUG_SOURCES.get(slug, SOURCE_LINKS.get(cat, [])))}
         </article>"""
         (DIST / f"articles/{slug}.html").write_text(render_page(title, excerpt, art_body + GUMROAD_CTA_HTML, path, schema, og_image=pin_url), encoding="utf-8")
 
@@ -1541,7 +1583,7 @@ def build():
           {GUMROAD_CTA_HTML}
           <p class="text-xs sm:text-sm text-slate-400 mt-6">Prepared by the {EDITORIAL_TEAM} · Page updated {BENCHMARK_UPDATED} · Modelled estimates, not measured earnings.</p>
           {sources_html(BENCHMARK_SOURCES.get(b['cluster'], []))}
-          <div class="mt-8">
+          {extra_links_html(BENCHMARK_EXTRA_LINKS.get(b['slug'], []))}<div class="mt-8">
             <h3 class="text-sm font-extrabold text-slate-400 uppercase tracking-wider mb-3">Related {html.escape(b['cluster'])} Benchmarks</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">{related_links}</div>
           </div>
@@ -1581,7 +1623,7 @@ def build():
     <section class="mb-10"><h2 class="text-xl sm:text-2xl font-black text-white mb-5">More Interactive Calculators</h2><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">{tool_cards}</div></section>
     <section class="mb-10"><div class="flex items-center justify-between mb-5"><h2 class="text-xl sm:text-2xl font-black text-white">Latest Monetization &amp; AI Cost Guides</h2><a href="/guides.html" class="text-xs font-bold text-sky-400 hover:underline">View All →</a></div><div class="grid grid-cols-1 md:grid-cols-2 gap-5">{"".join(article_cards[:4])}</div></section>
     {GUMROAD_CTA_HTML}
-    <section><div class="flex items-center justify-between mb-4"><h2 class="text-xl sm:text-2xl font-black text-white">2026 Creator, AI &amp; 1099 Tax Benchmarks</h2><a href="/benchmarks.html" class="text-xs font-bold text-sky-400 hover:underline whitespace-nowrap ml-4">View all 20 →</a></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">{"".join(featured_benchmark_cards)}</div></section>"""
+    <section><div class="flex items-center justify-between mb-4"><h2 class="text-xl sm:text-2xl font-black text-white">2026 Creator, AI &amp; 1099 Tax Benchmarks</h2><a href="/benchmarks.html" class="text-xs font-bold text-sky-400 hover:underline whitespace-nowrap ml-4">View all 20 →</a></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">{"".join(featured_benchmark_cards)}</div><p class="text-sm text-slate-400 mt-5">Shorts or long-form? See the exact math in <a href="/articles/youtube-shorts-vs-long-form-revenue-1000-month-2026-12-08.html" class="text-sky-400 hover:underline font-semibold">YouTube Shorts vs long-form revenue: views needed to make $1,000/month</a>.</p></section>"""
 
     (DIST / "index.html").write_text(render_page("Free AI, Creator & Freelance Calculators", "Interactive calculators for YouTube RPM, AI API token costs, freelance pricing, and SaaS unit economics.", home_body, "/"), encoding="utf-8")
     (DIST / "guides.html").write_text(render_page("Creator & AI Monetization Guides", "Actionable data-driven guides for creators, freelancers, and AI builders.", f'<h1 class="text-3xl font-black text-white mb-6">All Guides</h1><div class="grid grid-cols-1 md:grid-cols-2 gap-5">{"".join(article_cards)}</div>', "/guides.html"), encoding="utf-8")
