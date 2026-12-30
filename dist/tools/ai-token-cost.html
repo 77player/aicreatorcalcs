@@ -46,7 +46,8 @@
     <section class="max-w-3xl mx-auto">
       <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold mb-3">AI DEVELOPER COST TOOL</div>
       <h1 class="text-2xl sm:text-4xl font-black text-white mb-2">AI API Token Cost Calculator (2026 Models)</h1>
-      <p class="text-sm text-slate-400 mb-6">Calculate monthly and annual LLM API spend based on daily requests and average prompt/output token counts.</p>
+      <p class="text-sm text-slate-400 mb-4">Calculate monthly and annual LLM API spend based on daily requests and average prompt/output token counts.</p>
+      <p class="text-xs sm:text-sm text-amber-300 bg-amber-500/10 border border-amber-500/40 rounded-xl px-4 py-3 mb-6"><strong>Price change:</strong> Gemini 3.6 Flash rises from $0.75 / $3.75 to <strong>$1.50 / $7.50 per 1M input / output tokens on 1 January 2027</strong>. The Monthly column uses the rate in effect today; the Annual column covers the next 12 months and is prorated across the change, so a full year is never costed at the expiring rate.</p>
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div><label class="block text-xs font-bold text-slate-300 mb-1">Daily API Requests</label><input id="ai-req" type="number" min="1" value="500" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white" /></div>
@@ -62,15 +63,30 @@
       </div>
     </section>
     <script>
-      const MODELS = [['Gemini 3.5 Flash-Lite', 0.30, 2.50], ['Gemini 3.6 Flash', 0.75, 3.75], ['Frontier Flagship Tier', 2.00, 10.00], ['Heavy Reasoning Tier', 3.00, 15.00]];
+      // [name, input $/1M, output $/1M, future input, future output, effective date]
+      const MODELS = [['Gemini 3.5 Flash-Lite', 0.30, 2.50], ['Gemini 3.6 Flash', 0.75, 3.75, 1.50, 7.50, '2027-01-01'], ['Frontier Flagship Tier', 2.00, 10.00], ['Heavy Reasoning Tier', 3.00, 15.00]];
       function calcAI() {
         const req = Math.max(0, Number(document.getElementById('ai-req').value) || 0);
         const inp = Math.max(0, Number(document.getElementById('ai-in').value) || 0);
         const out = Math.max(0, Number(document.getElementById('ai-out').value) || 0);
-        const moIn = (req * inp * 30) / 1e6, moOut = (req * out * 30) / 1e6;
-        document.getElementById('ai-tbody').innerHTML = MODELS.map(([name, pi, po]) => {
-          const mo = moIn * pi + moOut * po;
-          return `<tr><td class="p-3 font-bold text-white">${name}</td><td class="p-3 text-slate-400">$${pi.toFixed(2)} / $${po.toFixed(2)}</td><td class="p-3 text-emerald-400 font-bold">$${mo.toFixed(2)}</td><td class="p-3 text-sky-300 font-bold">$${(mo*12).toFixed(2)}</td></tr>`;
+        const dayIn = (req * inp) / 1e6, dayOut = (req * out) / 1e6;  // 1M-token units per day
+        const now = new Date();
+        document.getElementById('ai-tbody').innerHTML = MODELS.map(([name, pi, po, fpi, fpo, eff]) => {
+          const daily = (i, o) => dayIn * i + dayOut * o;
+          let mo, annual, priceCell;
+          if (eff) {
+            const effDate = new Date(eff + 'T00:00:00');
+            const horizonDays = 360;  // 12 months x 30 days, matching the Monthly column
+            const oldDays = Math.min(horizonDays, Math.max(0, (effDate - now) / 86400000));
+            mo = daily(now >= effDate ? fpi : pi, now >= effDate ? fpo : po) * 30;
+            annual = daily(pi, po) * oldDays + daily(fpi, fpo) * (horizonDays - oldDays);
+            priceCell = `$${pi.toFixed(2)} / $${po.toFixed(2)} &rarr; <span class="text-amber-300 font-bold">$${fpi.toFixed(2)} / $${fpo.toFixed(2)} from 1 Jan 2027</span>`;
+          } else {
+            mo = daily(pi, po) * 30;
+            annual = mo * 12;
+            priceCell = `$${pi.toFixed(2)} / $${po.toFixed(2)}`;
+          }
+          return `<tr><td class="p-3 font-bold text-white">${name}</td><td class="p-3 text-slate-400">${priceCell}</td><td class="p-3 text-emerald-400 font-bold">$${mo.toFixed(2)}</td><td class="p-3 text-sky-300 font-bold">$${annual.toFixed(2)}</td></tr>`;
         }).join('');
       }
       ['ai-req','ai-in','ai-out'].forEach(id => document.getElementById(id).addEventListener('input', calcAI));
