@@ -1,3 +1,3 @@
-### 新文章：Context Window Cost Traps: Why Long Chat Histories Quietly 5x Your Monthly API Bill
+### 新文章：Newsletter Sponsorship Pricing Calculator: Exact CPM, Open Rate, and Click-Through Formulas for 2027
 
-本文分析了长对话历史如何通过二次方增长的Token消耗潜移默化地使AI API账单飙升5倍。文章深入剖析了状态式聊天的成本数学模型，提供了真实商业案例算账，并分享了滑动窗口、后台摘要及提示词缓存等架构级优化方案，帮助出海开发者与独立创作者守护利润空间。
+本文提供了针对2027年创作者与独立出版商的简报（Newsletter）赞助定价终极数学指南。文章详细拆解了如何基于独立打开率、有效千次展示成本（eCPM）以及受众细分乘数来计算精准的广告位价格，并通过真实案例展示了如何将1.2万订阅者的科技简报月收入推向1.7万美元以上，同时规避常见坏账与单次投放的坏习惯。
